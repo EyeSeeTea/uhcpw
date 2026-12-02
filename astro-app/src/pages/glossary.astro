@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { getSeoConfigForAstroRoute } from "@/lib/seo";
 import PageBanner from "@/components/layout/PageBanner.astro";
+import ReferenceAlphabet from "@/components/reference-terms/ReferenceAlphabet.astro";
 import ReferenceSearch from "@/components/reference-terms/ReferenceSearch.astro";
 import { ScrollToTopButton } from "@/islands/reference-terms/ScrollToTopButton";
 import { getGlossaryPageData } from "@/data/reference-terms/reference-terms-data";
@@ -10,9 +11,13 @@ import { buildGlossaryEntries } from "@/data/reference-terms/reference-terms-vie
 import "@/styles/reference-terms.css";
 
 const [data, generalContent] = await Promise.all([getGlossaryPageData(), getGeneralContent()]);
-const entries = buildGlossaryEntries(data);
-const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-const hasEntriesFor = (letter: string) => letter === "All" || entries.some(entry => entry.initial === letter);
+const previewLength = 150;
+const entries = buildGlossaryEntries(data).map(entry => ({
+    ...entry,
+    preview: entry.definition.length > previewLength
+        ? entry.definition.slice(0, previewLength + 1).replace(/\s+\S*$/, "").slice(0, previewLength).trimEnd() + "…"
+        : undefined,
+}));
 ---
 <Layout generalContent={generalContent} seo={getSeoConfigForAstroRoute(Astro.url.pathname)}>
     <div data-reference-page="glossary">
@@ -20,26 +25,36 @@ const hasEntriesFor = (letter: string) => letter === "All" || entries.some(entry
             <ReferenceSearch slot="search" label="Search terms and definitions" />
         </PageBanner>
         <div class="reference-content">
-            <nav class="reference-alphabet" aria-label="Filter by initial letter" hidden>
-                <label class="reference-letter-select">Filter by initial letter
-                    <select data-letter-select>
-                        {['All', ...letters].map(letter => <option value={letter} disabled={!hasEntriesFor(letter)}>{letter}</option>)}
-                    </select>
-                </label>
-                {['All', ...letters].map(letter => <button type="button" data-letter={letter} aria-pressed={letter === 'All'} disabled={!hasEntriesFor(letter)}>{letter}</button>)}
-            </nav>
-            <div class="reference-actions" hidden>
-                <button type="button" class="reference-button" data-reset hidden>Clear filters</button>
-                <button type="button" class="reference-link" data-expand>Collapse definitions</button>
+            <div class="reference-filter-bar">
+                <ReferenceAlphabet initials={entries.map(entry => entry.initial)} />
+                <div class="reference-actions" hidden>
+                    <button type="button" class="reference-button" data-reset hidden>Clear filters</button>
+                    {entries.some(entry => entry.preview) && <button type="button" class="reference-link" data-expand>Expand all definitions</button>}
+                </div>
             </div>
             <div class="reference-entries">
                 {entries.map(entry => (
                     <article class="reference-entry" id={entry.id} data-entry data-search={`${entry.term} ${entry.definition}`} data-initial={entry.initial}>
-                        <h2><a href={`#${entry.id}`}>{entry.term}</a></h2>
-                        <details open>
-                            <summary><span class="closed-label">Show definition</span><span class="open-label">Hide definition</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg></summary>
-                            <p>{entry.definition}</p>
-                        </details>
+                        {entry.preview ? (
+                            <>
+                                <h2 class="reference-term">
+                                    <button type="button" data-definition-toggle aria-controls={`definition-${entry.id}`} aria-expanded="false" disabled>
+                                        {entry.term}
+                                    </button>
+                                </h2>
+                                <details id={`definition-${entry.id}`}>
+                                    <summary>
+                                        <span class="definition-preview">{entry.preview}</span>
+                                        <span class="definition-full">{entry.definition}</span>
+                                    </summary>
+                                </details>
+                            </>
+                        ) : (
+                            <>
+                                <h2 class="reference-term">{entry.term}</h2>
+                                <p>{entry.definition}</p>
+                            </>
+                        )}
                     </article>
                 ))}
             </div>

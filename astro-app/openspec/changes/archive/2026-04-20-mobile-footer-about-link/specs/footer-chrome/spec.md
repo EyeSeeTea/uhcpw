@@ -1,3 +1,5 @@
+> See the [current footer specification](../../../../../specs/footer-chrome/spec.md) for the updated mobile reference links.
+
 ## MODIFIED Requirements
 
 ### Requirement: Footer adapts to mobile layout

@@ -75,7 +75,6 @@ async function fetchNavItems(): Promise<readonly NavItem[]> {
         { label: "Policy explorer", href: "/policy-explorer" },
         { label: "Regional overview", href: "/regional-overview", children: regionChildren },
         { label: "Countries & areas", href: "/countries", children: countryChildren },
-        { label: "Methods", href: "/methods" },
         { label: "Resources", href: "/resources" },
         { label: "About us", href: "/about" },
     ];

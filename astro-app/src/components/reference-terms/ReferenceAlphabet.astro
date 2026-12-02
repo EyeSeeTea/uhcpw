@@ -1,0 +1,22 @@
+---
+interface Props {
+    initials: readonly string[];
+}
+
+const { initials } = Astro.props;
+const letters = ["All", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const hasEntriesFor = (letter: string) => letter === "All" || initials.includes(letter);
+---
+
+<nav class="reference-alphabet" aria-label="Filter by initial letter" hidden>
+    <label class="reference-letter-select">Filter by initial letter
+        <select data-letter-select>
+            {letters.map(letter => <option value={letter} disabled={!hasEntriesFor(letter)}>{letter}</option>)}
+        </select>
+    </label>
+    {letters.map(letter => (
+        <button type="button" data-letter={letter} aria-pressed={letter === "All"} disabled={!hasEntriesFor(letter)}>
+            {letter}
+        </button>
+    ))}
+</nav>

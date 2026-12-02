@@ -8,7 +8,7 @@ import i18n from "../../../../locales";
 import { colors } from "../../../pages/app/themes/dhis2.theme";
 import whoLogoWhite from "../../../assets/who-logo-white.png";
 import europeFlag from "../../../assets/europe-flag.png";
-import { AbbreviationsAndGlossary } from "./AbbreviationsAndGlossary";
+import { ReferencePageLinks } from "./ReferencePageLinks";
 import { PrivacyPolicyAndDisclaimer } from "./PrivacyPolicyAndDisclaimer";
 import { ContactUs } from "./ContactUs";
 import { getEuropeanUnionLines, getMobileFundingLines } from "./footerTextLines";
@@ -20,8 +20,8 @@ export const MobileAppFooter: React.FC = () => {
         () => [
             {
                 id: "abbreviations-glossary",
-                title: i18n.t("Abbreviations & glossary"),
-                content: <AbbreviationsAndGlossary />,
+                title: i18n.t("Abbreviations, glossary & methods"),
+                content: <ReferencePageLinks />,
             },
             {
                 id: "privacy-policy-disclaimer",

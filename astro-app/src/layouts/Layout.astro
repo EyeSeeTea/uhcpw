@@ -20,9 +20,10 @@ import latoItalicWoff from "@/assets/fonts/Lato-Italic.woff?url";
 interface Props {
     seo?: SeoConfig;
     generalContent?: GeneralContent;
+    stickyContent?: boolean;
 }
 
-const { seo = defaultSeoConfig, generalContent } = Astro.props;
+const { seo = defaultSeoConfig, generalContent, stickyContent } = Astro.props;
 
 const regionalDisclaimer = resolveRegionalDisclaimer(generalContent);
 const navItems = await getNavItems();
@@ -78,7 +79,7 @@ const fontFaceCSS = `
             navItems={navItems}
             regionalDisclaimer={regionalDisclaimer}
         />
-        <main>
+        <main style={stickyContent ? { overflow: "clip" } : undefined}>
             <slot />
         </main>
         <Footer

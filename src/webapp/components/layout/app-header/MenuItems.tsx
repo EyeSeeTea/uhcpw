@@ -128,10 +128,6 @@ export const MenuItems: React.FC<MenuItemsProps> = props => {
                 </>
             ) : null}
 
-            <MenuItem onClick={() => handleMenuItemClick("/methods")}>{i18n.t("Methods")}</MenuItem>
-
-            <StyledDivider />
-
             <MenuItem onClick={handleResourcesMenuItemClick}>{i18n.t("Resources")}</MenuItem>
 
             <StyledDivider />

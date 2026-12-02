@@ -16,6 +16,14 @@ export function initReferencePage(kind: PageKind): void {
             element.hidden = false;
         }
     );
+    const sectionNav = root.querySelector<HTMLElement>(".reference-group-nav");
+    if (sectionNav) {
+        const updateSectionNavHeight = () => {
+            root.style.setProperty("--reference-section-nav-height", `${sectionNav.offsetHeight}px`);
+        };
+        updateSectionNavHeight();
+        new ResizeObserver(updateSectionNavHeight).observe(sectionNav);
+    }
     const clearFilters = setupFilters(root, query);
     setupDefinitions(root);
     setupFragmentNavigation(root, clearFilters);
@@ -56,17 +64,14 @@ function setupFilters(root: HTMLElement, query: HTMLInputElement): () => void {
         filter();
     };
 
-    query.addEventListener("input", filter);
-    letters.forEach(button =>
-        button.addEventListener("click", () => {
-            letter = button.dataset.letter ?? "All";
-            filter();
-        })
-    );
-    letterSelect?.addEventListener("change", () => {
-        letter = letterSelect.value;
+    const selectLetter = (initial: string) => {
+        letter = initial;
         filter();
-    });
+    };
+
+    query.addEventListener("input", filter);
+    letters.forEach(button => button.addEventListener("click", () => selectLetter(button.dataset.letter ?? "All")));
+    letterSelect?.addEventListener("change", () => selectLetter(letterSelect.value));
     reset?.addEventListener("click", () => {
         clearFilters();
         query.focus();
@@ -85,7 +90,19 @@ function setupDefinitions(root: HTMLElement): void {
                     ? "Collapse definitions"
                     : "Expand all definitions";
     };
-    details.forEach(item => item.addEventListener("toggle", updateExpandLabel));
+    details.forEach(item => {
+        const title = item.closest("[data-entry]")?.querySelector<HTMLButtonElement>("[data-definition-toggle]");
+        if (title) {
+            title.disabled = false;
+            title.addEventListener("click", () => {
+                item.open = !item.open;
+            });
+        }
+        item.addEventListener("toggle", () => {
+            title?.setAttribute("aria-expanded", String(item.open));
+            updateExpandLabel();
+        });
+    });
     expand?.addEventListener("click", () => {
         const shouldOpen = details.some(item => !item.open);
         details.forEach(item => {
