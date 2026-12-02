@@ -28,14 +28,6 @@ const iconStatusMap: Record<FinancialProtectionStatus, string> = {
 };
 
 export const CountryPanel: React.FC<CountryPanelProps> = ({ country, isRegionalPage }) => {
-    const summary = React.useMemo(() => {
-        if (isRegionalPage) {
-            return `${country.generalSummary}\n\n${country.regionalPageSummary}`;
-        }
-
-        return `${country.generalSummary}\n\n${country.homePageSummary}`;
-    }, [country, isRegionalPage]);
-
     return (
         <Container $isRegionalPage={isRegionalPage}>
             <Row>
@@ -49,7 +41,10 @@ export const CountryPanel: React.FC<CountryPanelProps> = ({ country, isRegionalP
 
             <Divider style={{ backgroundColor: "white", margin: "38px 0px" }} />
 
-            <CountrySummary text={summary} />
+            <CountrySummary
+                generalSummary={country.generalSummary}
+                pageSummary={isRegionalPage ? country.regionalPageSummary : country.homePageSummary}
+            />
         </Container>
     );
 };

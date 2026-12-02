@@ -5,33 +5,59 @@ import styled from "styled-components";
 
 import { colors } from "../../pages/app/themes/dhis2.theme";
 import { useAnalytics } from "../../common/hooks/analytics/useAnalytics";
-import { countBlankLinesBefore, splitLines } from "./countBlankLinesBefore";
+import { countBlankLinesBefore, hasText, splitLines } from "./countBlankLinesBefore";
 import { remarkLineBreaks } from "./remarkLineBreaks";
+import { keepUnindentedLinesOutOfLists, SummaryMarkdown } from "./keepUnindentedLinesOutOfLists";
 
-type CountrySummaryProps = {
-    text: string;
-};
+type CountrySummaryProps = Readonly<{
+    generalSummary: string;
+    pageSummary: string;
+}>;
 
 const remarkPlugins = [remarkLineBreaks];
 
-export const CountrySummary: React.FC<CountrySummaryProps> = ({ text }) => {
-    const components = useCountrySummaryComponents(text);
+/**
+ * Shows the general summary and, below it, the summary written for the page.
+ * Between them there is always one blank line, because DHIS2 removes blank lines at the start and end of a text.
+ */
+export const CountrySummary: React.FC<CountrySummaryProps> = ({ generalSummary, pageSummary }) => {
+    return (
+        <div>
+            {hasText(generalSummary) && <SummaryText text={generalSummary} />}
+            {hasText(pageSummary) && <SummaryText text={pageSummary} />}
+        </div>
+    );
+};
+
+type SummaryTextProps = Readonly<{
+    text: string;
+}>;
+
+const SummaryText: React.FC<SummaryTextProps> = ({ text }) => {
+    const { markdown, textLineNumbers } = React.useMemo(() => keepUnindentedLinesOutOfLists(text), [text]);
+    const components = useCountrySummaryComponents(text, textLineNumbers);
 
     return (
-        <Summary>
+        <TextSection>
             <ReactMarkdown remarkPlugins={remarkPlugins} components={components}>
-                {text}
+                {markdown}
             </ReactMarkdown>
-        </Summary>
+        </TextSection>
     );
 };
 
 type SourcePosition = Readonly<{ position?: Readonly<{ start: Readonly<{ line: number }> }> }>;
 
-function useCountrySummaryComponents(text: string): Readonly<Components> {
+function useCountrySummaryComponents(
+    text: string,
+    textLineNumbers: SummaryMarkdown["textLineNumbers"]
+): Readonly<Components> {
     return React.useMemo(() => {
         const lines = splitLines(text);
-        const blankLinesBefore = (node: SourcePosition) => countBlankLinesBefore(lines, node.position?.start.line ?? 1);
+        const blankLinesBefore = (node: SourcePosition) => {
+            const markdownLineNumber = node.position?.start.line ?? 1;
+            return countBlankLinesBefore(lines, textLineNumbers[markdownLineNumber - 1] ?? markdownLineNumber);
+        };
 
         return {
             a: ({ href, children }) => <ButtonItem href={href}>{children}</ButtonItem>,
@@ -40,13 +66,13 @@ function useCountrySummaryComponents(text: string): Readonly<Components> {
             li: ({ children }) => <ListItem>{children}</ListItem>,
             br: () => <LineGap />,
         };
-    }, [text]);
+    }, [text, textLineNumbers]);
 }
 
-type ButtonItemProps = {
+type ButtonItemProps = Readonly<{
     href?: string;
     children: React.ReactNode;
-};
+}>;
 
 const ButtonItem: React.FC<ButtonItemProps> = ({ href, children }) => {
     const { redirectWithExternalLink } = useAnalytics();
@@ -60,18 +86,21 @@ const ButtonItem: React.FC<ButtonItemProps> = ({ href, children }) => {
 
 const LINE_HEIGHT = 1.5;
 const BLOCK_GAP_PX = 4;
-const LINK_BUTTON_GAP_PX = 16;
 
-type BlockProps = { $blankLinesBefore: number };
+type BlockProps = Readonly<{ $blankLinesBefore: number }>;
 
 /** Every line is separated by the block gap. Each blank line written in the text adds one empty line. */
 function marginTopForBlankLines({ $blankLinesBefore }: BlockProps): string {
     return `calc(${BLOCK_GAP_PX}px + ${$blankLinesBefore * LINE_HEIGHT}em)`;
 }
 
-const Summary = styled.div`
+const TextSection = styled.div`
     > :first-child {
         margin-block-start: 0;
+    }
+
+    & + & {
+        margin-block-start: ${marginTopForBlankLines({ $blankLinesBefore: 1 })};
     }
 `;
 
@@ -87,7 +116,7 @@ const Paragraph = styled.p<BlockProps>`
 
     > a {
         display: inline-block;
-        margin-block-start: ${LINK_BUTTON_GAP_PX}px;
+        vertical-align: top;
     }
 `;
 
