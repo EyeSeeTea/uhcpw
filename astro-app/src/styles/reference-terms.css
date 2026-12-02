@@ -218,6 +218,22 @@
     text-decoration: underline;
 }
 
+.language-abbreviations .reference-entries {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 24px;
+}
+
+:where(.language-abbreviations) .reference-entry {
+    display: grid;
+    grid-template-columns: 4ch minmax(0, 1fr);
+    column-gap: 8px;
+    padding-block: 3px;
+}
+
+.language-abbreviations dt {
+    margin-inline-end: 0;
+}
+
 .back-to-top button {
     font-family: inherit;
     font-size: 1rem;
@@ -238,6 +254,10 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: 24px;
     }
+
+    .language-abbreviations .reference-entries {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 600px) {
@@ -255,6 +275,11 @@
 
     .reference-entries {
         grid-template-columns: 1fr;
+    }
+
+    .language-abbreviations .reference-entries {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 12px;
     }
 }
 

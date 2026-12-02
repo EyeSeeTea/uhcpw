@@ -7,7 +7,7 @@ import ReferenceSearch from "@/components/reference-terms/ReferenceSearch.astro"
 import { ScrollToTopButton } from "@/islands/reference-terms/ScrollToTopButton";
 import { getAbbreviationsPageData } from "@/data/reference-terms/reference-terms-data";
 import { getGeneralContent } from "@/data/general-content";
-import { buildAbbreviationGroups, glossaryInitial } from "@/data/reference-terms/reference-terms-view";
+import { buildAbbreviationGroups, glossaryInitial, referenceId } from "@/data/reference-terms/reference-terms-view";
 import "@/styles/reference-terms.css";
 
 const [{ entries, categories }, generalContent] = await Promise.all([getAbbreviationsPageData(), getGeneralContent()]);
@@ -30,7 +30,11 @@ const groups = buildAbbreviationGroups({ entries, categories });
             </nav>
             <p data-empty role="status" hidden>No abbreviations found. Try another search or clear the filters.</p>
             {groups.map(group => (
-                <section class="abbreviation-group" id={group.id} data-group>
+                <section
+                    class:list={["abbreviation-group", { "language-abbreviations": referenceId(group.name) === "language-abbreviations" }]}
+                    id={group.id}
+                    data-group
+                >
                     <h2>{group.name}</h2>
                     <dl class="reference-entries">
                         {group.entries.map(entry => (
