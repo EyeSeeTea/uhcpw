@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import MuiAppBar from "@material-ui/core/AppBar";
 import Toolbar from "@material-ui/core/Toolbar";
 import { makeStyles } from "@material-ui/core/styles";
-import { Box, Hidden, Typography } from "@material-ui/core";
+import { Box, Typography } from "@material-ui/core";
 import styled from "styled-components";
 
 import whoLogoBlue from "../../../assets/who-logo-blue.png";
@@ -77,7 +77,7 @@ interface AppHeaderProps {
 export const AppHeader: React.FC<AppHeaderProps> = props => {
     const { isScreenRotated = false } = props;
     const classes = useStyles();
-    const { abbreviationsLink, glossaryLink } = useReferenceLinks();
+    const { abbreviationsLink, glossaryLink, methodsLink } = useReferenceLinks();
     const { goToHome, whoLogoWidth, uhcwLogoWidth, isHomePage, isCountryPage } = useAppHeader();
     const isSmallScreen = useIsSmallScreen();
     const menuRowRef = useRef<HTMLDivElement>(null);
@@ -95,11 +95,15 @@ export const AppHeader: React.FC<AppHeaderProps> = props => {
 
                     <Box className={classes.rest} />
 
-                    <Hidden mdDown>
-                        <MenuTopLink {...abbreviationsLink}>{i18n.t("Abbreviations")}</MenuTopLink>
+                    {!isSmallScreen && (
+                        <>
+                            <MenuTopLink {...abbreviationsLink}>{i18n.t("Abbreviations")}</MenuTopLink>
 
-                        <MenuTopLink {...glossaryLink}>{i18n.t("Glossary")}</MenuTopLink>
-                    </Hidden>
+                            <MenuTopLink {...glossaryLink}>{i18n.t("Glossary")}</MenuTopLink>
+
+                            <MenuTopLink {...methodsLink}>{i18n.t("Methods")}</MenuTopLink>
+                        </>
+                    )}
                 </Toolbar>
 
                 <Toolbar className={classes.toolbarBottom}>

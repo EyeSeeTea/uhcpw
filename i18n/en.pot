@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-11-25T14:08:06.146Z\n"
-"PO-Revision-Date: 2026-11-25T14:08:06.146Z\n"
+"POT-Creation-Date: 2026-12-03T08:56:26.065Z\n"
+"PO-Revision-Date: 2026-12-03T08:56:26.065Z\n"
 
 msgid "404"
 msgstr ""
@@ -131,12 +131,6 @@ msgstr ""
 msgid "Get chart"
 msgstr ""
 
-msgid "Abbreviations"
-msgstr ""
-
-msgid "Glossary"
-msgstr ""
-
 msgid "About us"
 msgstr ""
 
@@ -163,13 +157,22 @@ msgstr ""
 msgid "WHO privacy policy"
 msgstr ""
 
-msgid "Abbreviations & glossary"
+msgid "Abbreviations, glossary & methods"
 msgstr ""
 
 msgid "WHO privacy policy & disclaimer"
 msgstr ""
 
 msgid "Contact our office"
+msgstr ""
+
+msgid "Abbreviations"
+msgstr ""
+
+msgid "Glossary"
+msgstr ""
+
+msgid "Methods"
 msgstr ""
 
 msgid "Indicator explorer"
@@ -182,9 +185,6 @@ msgid "Regional overview"
 msgstr ""
 
 msgid "Countries & areas"
-msgstr ""
-
-msgid "Methods"
 msgstr ""
 
 msgid "Back"

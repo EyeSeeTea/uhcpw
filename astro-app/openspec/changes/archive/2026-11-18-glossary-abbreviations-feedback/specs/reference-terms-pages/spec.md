@@ -1,5 +1,7 @@
 ## MODIFIED Requirements
 
+> See the [current specification](../../../../../specs/reference-terms-pages/spec.md) for the updated reference pages and header.
+
 ### Requirement: Glossary supports finding and reading definitions
 
 The `/glossary` page SHALL display terms alphabetically, with definitions expanded by default and available through native expandable controls. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. Users SHALL be able to clear active filters and expand or collapse all definitions using controls above the entries.

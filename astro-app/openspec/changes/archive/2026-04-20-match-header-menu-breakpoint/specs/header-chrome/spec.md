@@ -1,5 +1,7 @@
 ## MODIFIED Requirements
 
+> See the [current specification](../../../../../specs/header-chrome/spec.md) for the updated reference pages and header.
+
 ### Requirement: Header displays desktop navigation
 On viewports at or above the large-screen breakpoint (1280px), the Header SHALL display a horizontal navigation bar with all SPA navigation items: Indicator explorer, Policy explorer, Regional overview, Countries & areas, Methods, Resources, About us. Navigation items SHALL have `margin: 16px 16px` (16px vertical, 16px horizontal) matching the SPA's button spacing. The breakpoint matches the React SPA's MUI `lgUp` boundary (`1280px`).
 

@@ -23,7 +23,7 @@ The Astro data module SHALL fetch glossary and abbreviation entries through the 
 
 ### Requirement: Glossary supports finding and reading definitions
 
-The `/glossary` page SHALL display terms alphabetically, with definitions expanded by default and available through native expandable controls. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. Users SHALL be able to clear active filters and expand or collapse all definitions using controls above the entries.
+The `/glossary` page SHALL display terms alphabetically, with short definitions shown in full and longer definitions collapsed to a preview of up to 150 characters followed by an ellipsis. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. Users SHALL be able to clear active filters and expand or collapse all definitions using controls above the entries.
 
 #### Scenario: Search and letter filter are combined
 
@@ -33,8 +33,9 @@ The `/glossary` page SHALL display terms alphabetically, with definitions expand
 
 #### Scenario: Definition is expanded
 
-- **WHEN** a user opens a term's definition
-- **THEN** its definition is visible and the control offers to hide it
+- **WHEN** a user selects the title or preview of a collapsed glossary term
+- **THEN** the entry displays its full title and definition
+- **AND** selecting it again restores the preview
 
 #### Scenario: Stored definition starts in lower case
 
@@ -43,13 +44,19 @@ The `/glossary` page SHALL display terms alphabetically, with definitions expand
 
 ### Requirement: Abbreviations are grouped by category
 
-The `/abbreviations` page SHALL display abbreviation meanings in groups named and ordered using DHIS2 category options. Entries within each group SHALL be sorted alphabetically. Search SHALL match abbreviations and meanings without regard to case or accents. Category links SHALL use readable, unique fragment identifiers.
+The `/abbreviations` page SHALL display abbreviation meanings in groups named and ordered using DHIS2 category options. Entries within each group SHALL be sorted alphabetically. Search SHALL match abbreviations and meanings without regard to case or accents. An initial-letter filter SHALL narrow abbreviations across all categories and combine with search. Category links SHALL use readable, unique fragment identifiers.
 
 #### Scenario: Search narrows groups
 
 - **WHEN** a user searches for an abbreviation or meaning
 - **THEN** nonmatching entries, groups with no matching entries, and their category links are hidden
-- **AND** a clear-search control is available while the search field contains text
+- **AND** a clear-filters control is available while a search or letter filter is active
+
+#### Scenario: Language abbreviations are scanned together
+
+- **WHEN** a user opens the Language abbreviations section
+- **THEN** the language codes and names appear in a single grid with aligned names
+- **AND** the text size, row height and columns match the other abbreviation sections
 
 #### Scenario: Category link is followed
 
@@ -60,7 +67,7 @@ The `/abbreviations` page SHALL display abbreviation meanings in groups named an
 
 ### Requirement: Reference pages remain usable without JavaScript
 
-Entries and definitions SHALL be present in the generated HTML. Interactive filtering and bulk expansion SHALL enhance the static content when JavaScript is available. Each entry SHALL have a unique fragment link on its term, with no separate link symbol, and a glossary entry reached by its fragment SHALL open its definition when JavaScript is available.
+Entries and definitions SHALL be present in the generated HTML. Interactive filtering and bulk expansion SHALL enhance the static content when JavaScript is available. Each entry SHALL retain a unique fragment identifier. An abbreviation SHALL link to its fragment on the abbreviation itself. A glossary entry reached by its fragment SHALL open its definition when JavaScript is available.
 
 #### Scenario: JavaScript is unavailable
 
@@ -74,12 +81,12 @@ Entries and definitions SHALL be present in the generated HTML. Interactive filt
 
 #### Scenario: Term is followed as a link
 
-- **WHEN** a user follows the link on a glossary term or an abbreviation
+- **WHEN** a user follows the link on an abbreviation
 - **THEN** the browser navigates to that entry's fragment
 
 ### Requirement: Reference pages follow the approved presentation
 
-The pages SHALL use the shared site layout and title banner, rounded search controls and buttons, and unshaded rows separated by lines. The search field SHALL sit on the bottom edge of the title banner, as on the Resources page. Both pages SHALL show entries the same way: the term as a heading in the Methods page's heading style, with its definition or meaning below, in two columns on desktop with the Methods page's column widths and spacing, ordered left to right across rows, and one column at widths of 600px or less. Abbreviation category headings SHALL use the Methods page's heading style, with no background box. Both pages SHALL offer the site's floating back-to-top button once the user scrolls down. On mobile, the initial-letter filter SHALL use a compact selector. Its definition controls SHALL follow the Methods page's read-more treatment. Pages SHALL not display introductory copy or entry totals and subtotals.
+The pages SHALL use the shared site layout and title banner, rounded search controls and buttons, and unshaded rows separated by lines. The search field SHALL sit on the bottom edge of the title banner, as on the Resources page. The standard entry grid on both pages SHALL use three columns above 900px, two columns from 601px to 900px, and one column at widths of 600px or less. The Language abbreviations section uses the same grid. Entries SHALL fill rows from left to right. Glossary titles, definitions, abbreviation category headings, abbreviation labels and meanings SHALL use the same compact text size as the filter buttons. Abbreviations SHALL be bold and blue and start on the same line as their meanings. Category headings SHALL be blue. A–Z buttons SHALL have equal dimensions, with a compact initial-letter selector on mobile. The abbreviation category buttons SHALL remain visible while scrolling. Both pages SHALL show an enlarged floating back-to-top button and label after scrolling. Pages SHALL not display introductory copy or entry totals and subtotals.
 
 #### Scenario: Reference page renders
 
