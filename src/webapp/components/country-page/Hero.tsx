@@ -55,21 +55,13 @@ export const Hero: React.FC<HeroProps> = ({ countryId }) => {
         }
     }, [countryId]);
 
-    const summary = React.useMemo(() => {
-        if (country?.countryPageSummary) {
-            return `${country.generalSummary}\n\n${country.countryPageSummary}`;
-        }
-
-        return country?.generalSummary || "";
-    }, [country]);
-
     if (!countryIdSelected) return <CircularProgress />;
 
     return (
         <Grid container aria-label="country-page-hero">
             {country && (
                 <InfoGrid item xs={12} md={5}>
-                    <CountrySummary text={summary} />
+                    <CountrySummary generalSummary={country.generalSummary} pageSummary={country.countryPageSummary} />
                 </InfoGrid>
             )}
             <GraphGrid item xs={12} md={7}>
