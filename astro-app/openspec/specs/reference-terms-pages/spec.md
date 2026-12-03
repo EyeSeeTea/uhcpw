@@ -55,8 +55,8 @@ The `/abbreviations` page SHALL display abbreviation meanings in groups named an
 #### Scenario: Language abbreviations are scanned together
 
 - **WHEN** a user opens the Language abbreviations section
-- **THEN** the language codes and names appear in a single compact grid with aligned names
-- **AND** the text size matches the other abbreviation sections, with four columns above 900px, three from 601px to 900px, and two at 600px or below
+- **THEN** the language codes and names appear in a single grid with aligned names
+- **AND** the text size, row height and columns match the other abbreviation sections
 
 #### Scenario: Category link is followed
 
@@ -86,7 +86,7 @@ Entries and definitions SHALL be present in the generated HTML. Interactive filt
 
 ### Requirement: Reference pages follow the approved presentation
 
-The pages SHALL use the shared site layout and title banner, rounded search controls and buttons, and unshaded rows separated by lines. The search field SHALL sit on the bottom edge of the title banner, as on the Resources page. The standard entry grid on both pages SHALL use three columns above 900px, two columns from 601px to 900px, and one column at widths of 600px or less. The Language abbreviations section uses the denser grid specified above. Entries SHALL fill rows from left to right. Glossary titles, definitions, abbreviation category headings, abbreviation labels and meanings SHALL use the same compact text size as the filter buttons. Abbreviations SHALL be bold and blue and start on the same line as their meanings. Category headings SHALL be blue. A–Z buttons SHALL have equal dimensions, with a compact initial-letter selector on mobile. The abbreviation category buttons SHALL remain visible while scrolling. Both pages SHALL show an enlarged floating back-to-top button and label after scrolling. Pages SHALL not display introductory copy or entry totals and subtotals.
+The pages SHALL use the shared site layout and title banner, rounded search controls and buttons, and unshaded rows separated by lines. The search field SHALL sit on the bottom edge of the title banner, as on the Resources page. The standard entry grid on both pages SHALL use three columns above 900px, two columns from 601px to 900px, and one column at widths of 600px or less. The Language abbreviations section uses the same grid. Entries SHALL fill rows from left to right. Glossary titles, definitions, abbreviation category headings, abbreviation labels and meanings SHALL use the same compact text size as the filter buttons. Abbreviations SHALL be bold and blue and start on the same line as their meanings. Category headings SHALL be blue. A–Z buttons SHALL have equal dimensions, with a compact initial-letter selector on mobile. The abbreviation category buttons SHALL remain visible while scrolling. Both pages SHALL show an enlarged floating back-to-top button and label after scrolling. Pages SHALL not display introductory copy or entry totals and subtotals.
 
 #### Scenario: Reference page renders
 

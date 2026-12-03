@@ -64,10 +64,13 @@
     line-height: 1;
 }
 
-.reference-button:hover,
-.reference-alphabet button:enabled[aria-pressed="false"]:hover,
-.reference-group-nav a:hover {
-    background: var(--color-accent-primary-dark);
+/* Touch screens keep the hover style on the last place touched, so a button would look selected while scrolling */
+@media (hover: hover) {
+    .reference-button:hover,
+    .reference-alphabet button:enabled[aria-pressed="false"]:hover,
+    .reference-group-nav a:hover {
+        background: var(--color-accent-primary-dark);
+    }
 }
 
 .reference-letter-select {
@@ -218,16 +221,10 @@
     text-decoration: underline;
 }
 
-.language-abbreviations .reference-entries {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 24px;
-}
-
 :where(.language-abbreviations) .reference-entry {
     display: grid;
     grid-template-columns: 4ch minmax(0, 1fr);
     column-gap: 8px;
-    padding-block: 3px;
 }
 
 .language-abbreviations dt {
@@ -254,10 +251,6 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: 24px;
     }
-
-    .language-abbreviations .reference-entries {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
 }
 
 @media (max-width: 600px) {
@@ -273,13 +266,23 @@
         display: block;
     }
 
-    .reference-entries {
-        grid-template-columns: 1fr;
+    /* "Clear filters" next to the letter selector, and "Expand all definitions" on its own line */
+    .reference-filter-bar {
+        display: grid;
+        grid-template-columns: 1fr auto;
     }
 
-    .language-abbreviations .reference-entries {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 12px;
+    .reference-actions:not([hidden]) {
+        display: contents;
+    }
+
+    .reference-actions .reference-link {
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
+
+    .reference-entries {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
