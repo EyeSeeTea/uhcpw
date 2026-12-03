@@ -6,6 +6,7 @@ import styled from "styled-components";
 import { colors } from "../../pages/app/themes/dhis2.theme";
 import { useAnalytics } from "../../common/hooks/analytics/useAnalytics";
 import { countBlankLinesBefore, hasText, splitLines } from "./countBlankLinesBefore";
+import { isBelowLinkButton } from "./isBelowLinkButton";
 import { remarkLineBreaks } from "./remarkLineBreaks";
 import { keepUnindentedLinesOutOfLists, SummaryMarkdown } from "./keepUnindentedLinesOutOfLists";
 
@@ -24,18 +25,19 @@ export const CountrySummary: React.FC<CountrySummaryProps> = ({ generalSummary, 
     return (
         <div>
             {hasText(generalSummary) && <SummaryText text={generalSummary} />}
-            {hasText(pageSummary) && <SummaryText text={pageSummary} />}
+            {hasText(pageSummary) && <SummaryText text={pageSummary} textAbove={generalSummary} />}
         </div>
     );
 };
 
 type SummaryTextProps = Readonly<{
     text: string;
+    textAbove?: string;
 }>;
 
-const SummaryText: React.FC<SummaryTextProps> = ({ text }) => {
+const SummaryText: React.FC<SummaryTextProps> = ({ text, textAbove = "" }) => {
     const { markdown, textLineNumbers } = React.useMemo(() => keepUnindentedLinesOutOfLists(text), [text]);
-    const components = useCountrySummaryComponents(text, textLineNumbers);
+    const components = useCountrySummaryComponents(text, textAbove, textLineNumbers);
 
     return (
         <TextSection>
@@ -50,42 +52,60 @@ type SourcePosition = Readonly<{ position?: Readonly<{ start: Readonly<{ line: n
 
 function useCountrySummaryComponents(
     text: string,
+    textAbove: string,
     textLineNumbers: SummaryMarkdown["textLineNumbers"]
 ): Readonly<Components> {
     return React.useMemo(() => {
         const lines = splitLines(text);
-        const blankLinesBefore = (node: SourcePosition) => {
+        const linesAbove = splitLines(textAbove);
+        const textLineNumber = (node: SourcePosition) => {
             const markdownLineNumber = node.position?.start.line ?? 1;
-            return countBlankLinesBefore(lines, textLineNumbers[markdownLineNumber - 1] ?? markdownLineNumber);
+            return textLineNumbers[markdownLineNumber - 1] ?? markdownLineNumber;
         };
+        const blankLinesBefore = (node: SourcePosition) => countBlankLinesBefore(lines, textLineNumber(node));
+        const isBelowButton = (node: SourcePosition) =>
+            isBelowLinkButton([...linesAbove, ...lines], linesAbove.length + textLineNumber(node));
 
         return {
-            a: ({ href, children }) => <ButtonItem href={href}>{children}</ButtonItem>,
+            a: ({ node, href, children }) => (
+                <ButtonItem href={href} isBelowButton={isBelowButton(node)}>
+                    {children}
+                </ButtonItem>
+            ),
             p: ({ node, children }) => <Paragraph $blankLinesBefore={blankLinesBefore(node)}>{children}</Paragraph>,
             ul: ({ node, children }) => <List $blankLinesBefore={blankLinesBefore(node)}>{children}</List>,
             li: ({ children }) => <ListItem>{children}</ListItem>,
             br: () => <LineGap />,
         };
-    }, [text, textLineNumbers]);
+    }, [text, textAbove, textLineNumbers]);
 }
 
 type ButtonItemProps = Readonly<{
     href?: string;
+    isBelowButton: boolean;
     children: React.ReactNode;
 }>;
 
-const ButtonItem: React.FC<ButtonItemProps> = ({ href, children }) => {
+const ButtonItem: React.FC<ButtonItemProps> = ({ href, isBelowButton, children }) => {
     const { redirectWithExternalLink } = useAnalytics();
 
     return (
-        <a href={href} target="_blank" rel="noreferrer" onClick={redirectWithExternalLink}>
+        <ButtonLink
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            onClick={redirectWithExternalLink}
+            $isBelowButton={isBelowButton}
+        >
             <StyledButton>{children}</StyledButton>
-        </a>
+        </ButtonLink>
     );
 };
 
 const LINE_HEIGHT = 1.5;
 const BLOCK_GAP_PX = 4;
+/** Empty space that a line of text has below its letters. */
+const SPACE_BELOW_LETTERS_PX = 6;
 
 type BlockProps = Readonly<{ $blankLinesBefore: number }>;
 
@@ -131,6 +151,11 @@ const ListItem = styled.li`
     & + & {
         margin-block-start: ${BLOCK_GAP_PX}px;
     }
+`;
+
+/** A button has no empty space below it like text has, so without this two buttons look closer than text and a button. */
+const ButtonLink = styled.a<{ $isBelowButton: boolean }>`
+    margin-block-start: ${({ $isBelowButton }) => ($isBelowButton ? SPACE_BELOW_LETTERS_PX : 0)}px;
 `;
 
 const StyledButton = styled(Button)`
