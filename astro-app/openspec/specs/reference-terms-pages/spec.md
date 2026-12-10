@@ -23,7 +23,7 @@ The Astro data module SHALL fetch glossary and abbreviation entries through the 
 
 ### Requirement: Glossary supports finding and reading definitions
 
-The `/glossary` page SHALL display terms alphabetically, with short definitions shown in full and longer definitions collapsed to a preview of up to 150 characters followed by an ellipsis. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. Users SHALL be able to clear active filters and expand or collapse all definitions using controls above the entries.
+The `/glossary` page SHALL display terms alphabetically, with short definitions shown in full and longer definitions collapsed to a preview of up to 150 characters followed by an ellipsis and the blue Methods chevron. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. The bulk definition control SHALL be labeled “Expand” when any definition is collapsed and “Collapse” when all definitions are open.
 
 #### Scenario: Search and letter filter are combined
 
@@ -33,7 +33,7 @@ The `/glossary` page SHALL display terms alphabetically, with short definitions 
 
 #### Scenario: Definition is expanded
 
-- **WHEN** a user selects the title or preview of a collapsed glossary term
+- **WHEN** a user selects the title or anywhere in the preview of a collapsed glossary term
 - **THEN** the entry displays its full title and definition
 - **AND** selecting it again restores the preview
 
@@ -125,3 +125,7 @@ The SPA header, mobile footer and Methods page SHALL link to the glossary and ab
 - **THEN** the browser opens the corresponding Astro page under the configured base path
 - **AND** no additional SPA page view is recorded for the destination
 
+
+### Requirement: Reference controls and content align with Methods
+
+On both pages, the right content inset SHALL align with the About Us button in the full desktop navigation and with the visible hamburger icon whenever the hamburger menu is shown. Users SHALL reset the search by emptying the search input and reset the initial-letter filter by selecting All.

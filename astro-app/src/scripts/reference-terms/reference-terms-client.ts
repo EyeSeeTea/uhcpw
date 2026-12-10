@@ -11,7 +11,7 @@ export function initReferencePage(kind: PageKind): void {
     const query = root?.querySelector<HTMLInputElement>("#reference-query");
     if (!root || !query) return;
 
-    root.querySelectorAll<HTMLElement>(".reference-controls, .reference-alphabet, .reference-actions").forEach(
+    root.querySelectorAll<HTMLElement>(".reference-controls, .reference-alphabet, [data-expand]").forEach(
         element => {
             element.hidden = false;
         }
@@ -36,12 +36,10 @@ function setupFilters(root: HTMLElement, query: HTMLInputElement): () => void {
     const letterSelect = root.querySelector<HTMLSelectElement>("[data-letter-select]");
     const groupLinks = [...root.querySelectorAll<HTMLAnchorElement>("[data-group-link]")];
     const empty = root.querySelector<HTMLElement>("[data-empty]");
-    const reset = root.querySelector<HTMLButtonElement>("[data-reset]");
     let letter = "All";
 
     const filter = () => {
         const search = normalize(query.value.trim());
-        if (reset) reset.hidden = !query.value && letter === "All";
         entries.forEach(entry => {
             entry.hidden =
                 !normalize(entry.dataset.search ?? "").includes(search) ||
@@ -72,10 +70,6 @@ function setupFilters(root: HTMLElement, query: HTMLInputElement): () => void {
     query.addEventListener("input", filter);
     letters.forEach(button => button.addEventListener("click", () => selectLetter(button.dataset.letter ?? "All")));
     letterSelect?.addEventListener("change", () => selectLetter(letterSelect.value));
-    reset?.addEventListener("click", () => {
-        clearFilters();
-        query.focus();
-    });
     filter();
     return clearFilters;
 }
@@ -84,11 +78,7 @@ function setupDefinitions(root: HTMLElement): void {
     const expand = root.querySelector<HTMLButtonElement>("[data-expand]");
     const details = [...root.querySelectorAll<HTMLDetailsElement>("[data-entry] details")];
     const updateExpandLabel = () => {
-        if (expand)
-            expand.textContent =
-                details.length > 0 && details.every(item => item.open)
-                    ? "Collapse definitions"
-                    : "Expand all definitions";
+        if (expand) expand.textContent = details.every(item => item.open) ? "Collapse" : "Expand";
     };
     details.forEach(item => {
         const title = item.closest("[data-entry]")?.querySelector<HTMLButtonElement>("[data-definition-toggle]");

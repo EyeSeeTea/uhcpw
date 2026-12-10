@@ -21,9 +21,6 @@ const groups = buildAbbreviationGroups({ entries, categories });
         <div class="reference-content">
             <div class="reference-filter-bar">
                 <ReferenceAlphabet initials={entries.map(entry => glossaryInitial(entry.abbreviation))} />
-                <div class="reference-actions" hidden>
-                    <button type="button" class="reference-button" data-reset hidden>Clear filters</button>
-                </div>
             </div>
             <nav class="reference-group-nav" aria-label="Jump to category">
                 {groups.map(group => <a href={`#${group.id}`} data-group-link>{group.name}</a>)}

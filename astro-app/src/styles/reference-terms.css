@@ -1,6 +1,15 @@
 .reference-content {
     padding: 48px 64px 80px;
+    /* Align with the visible hamburger icon inside the 40px toolbar inset. */
+    padding-inline-end: 52px;
     font-size: var(--font-size-sm);
+}
+
+@media (min-width: 1280px) {
+    .reference-content {
+        /* About Us ends at the 64px toolbar inset plus its 16px link margin. */
+        padding-inline-end: 80px;
+    }
 }
 
 .reference-content [hidden] {
@@ -8,8 +17,7 @@
 }
 
 .reference-alphabet,
-.reference-group-nav,
-.reference-actions {
+.reference-group-nav {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -29,20 +37,10 @@
     margin-bottom: 4px;
 }
 
-.reference-filter-bar .reference-alphabet,
-.reference-filter-bar .reference-actions {
+.reference-filter-bar .reference-alphabet {
     margin: 0;
 }
 
-.reference-filter-bar .reference-actions {
-    margin-inline-start: auto;
-}
-
-.reference-filter-bar .reference-actions:not(:has(> button:not([hidden]))) {
-    display: none;
-}
-
-.reference-button,
 .reference-alphabet button,
 .reference-group-nav a {
     border: 1px solid var(--color-accent-primary);
@@ -66,7 +64,6 @@
 
 /* Touch screens keep the hover style on the last place touched, so a button would look selected while scrolling */
 @media (hover: hover) {
-    .reference-button:hover,
     .reference-alphabet button:enabled[aria-pressed="false"]:hover,
     .reference-group-nav a:hover {
         background: var(--color-accent-primary-dark);
@@ -98,7 +95,7 @@
 }
 
 .reference-link {
-    margin-left: auto;
+    margin-inline-start: auto;
     border: 0;
     background: none;
     color: var(--color-accent-primary-dark);
@@ -186,8 +183,26 @@
 }
 
 .reference-entry details:not([open]) .definition-full,
-.reference-entry details[open] .definition-preview {
+.reference-entry details[open] :is(.definition-preview, .definition-ellipsis) {
     display: none;
+}
+
+.definition-indicator {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.definition-chevron {
+    display: inline-block;
+    inline-size: 20px;
+    block-size: 20px;
+    margin-inline-start: 4px;
+    vertical-align: middle;
+    fill: var(--color-accent-primary);
+}
+
+.reference-entry details[open] .definition-chevron {
+    transform: rotate(180deg);
 }
 
 .abbreviation-group {
@@ -255,7 +270,8 @@
 
 @media (max-width: 600px) {
     .reference-content {
-        padding: 48px 24px 40px;
+        padding-block-end: 40px;
+        padding-inline-start: 24px;
     }
 
     .reference-alphabet button {
@@ -266,23 +282,15 @@
         display: block;
     }
 
-    /* "Clear filters" next to the letter selector, and "Expand all definitions" on its own line */
-    .reference-filter-bar {
-        display: grid;
-        grid-template-columns: 1fr auto;
-    }
-
-    .reference-actions:not([hidden]) {
-        display: contents;
-    }
-
-    .reference-actions .reference-link {
-        grid-column: 1 / -1;
-        justify-self: end;
-    }
-
     .reference-entries {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 420px) {
+    .reference-content {
+        /* The toolbar drops its right inset at this width. */
+        padding-inline-end: 12px;
     }
 }
 
@@ -290,10 +298,10 @@
     .page-banner .banner-search,
     .reference-filter-bar,
     .reference-alphabet,
-    .reference-actions,
     .reference-group-nav,
     .back-to-top,
-    .reference-entry details .definition-preview {
+    .reference-entry details .definition-preview,
+    .definition-indicator {
         display: none !important;
     }
 
