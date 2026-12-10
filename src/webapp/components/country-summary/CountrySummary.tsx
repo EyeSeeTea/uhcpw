@@ -5,8 +5,9 @@ import styled from "styled-components";
 
 import { colors } from "../../pages/app/themes/dhis2.theme";
 import { useAnalytics } from "../../common/hooks/analytics/useAnalytics";
-import { countBlankLinesBefore, hasText, splitLines } from "./countBlankLinesBefore";
+import { countBlankLinesBefore, splitLines } from "./countBlankLinesBefore";
 import { isBelowLinkButton } from "./isBelowLinkButton";
+import { joinSummaries } from "./joinSummaries";
 import { remarkLineBreaks } from "./remarkLineBreaks";
 import { keepUnindentedLinesOutOfLists, SummaryMarkdown } from "./keepUnindentedLinesOutOfLists";
 
@@ -18,26 +19,14 @@ type CountrySummaryProps = Readonly<{
 const remarkPlugins = [remarkLineBreaks];
 
 /**
- * Shows the general summary and, below it, the summary written for the page.
- * Between them there is always one blank line, because DHIS2 removes blank lines at the start and end of a text.
+ * Shows the general summary and, right below it, the summary written for the page, as if they were one text.
+ * Between them there is only the space of a line break, plus any blank lines written at the end of the first text
+ * or at the start of the second.
  */
 export const CountrySummary: React.FC<CountrySummaryProps> = ({ generalSummary, pageSummary }) => {
-    return (
-        <div>
-            {hasText(generalSummary) && <SummaryText text={generalSummary} />}
-            {hasText(pageSummary) && <SummaryText text={pageSummary} textAbove={generalSummary} />}
-        </div>
-    );
-};
-
-type SummaryTextProps = Readonly<{
-    text: string;
-    textAbove?: string;
-}>;
-
-const SummaryText: React.FC<SummaryTextProps> = ({ text, textAbove = "" }) => {
+    const text = joinSummaries(generalSummary, pageSummary);
     const { markdown, textLineNumbers } = React.useMemo(() => keepUnindentedLinesOutOfLists(text), [text]);
-    const components = useCountrySummaryComponents(text, textAbove, textLineNumbers);
+    const components = useCountrySummaryComponents(text, textLineNumbers);
 
     return (
         <TextSection>
@@ -52,19 +41,16 @@ type SourcePosition = Readonly<{ position?: Readonly<{ start: Readonly<{ line: n
 
 function useCountrySummaryComponents(
     text: string,
-    textAbove: string,
     textLineNumbers: SummaryMarkdown["textLineNumbers"]
 ): Readonly<Components> {
     return React.useMemo(() => {
         const lines = splitLines(text);
-        const linesAbove = splitLines(textAbove);
         const textLineNumber = (node: SourcePosition) => {
             const markdownLineNumber = node.position?.start.line ?? 1;
             return textLineNumbers[markdownLineNumber - 1] ?? markdownLineNumber;
         };
         const blankLinesBefore = (node: SourcePosition) => countBlankLinesBefore(lines, textLineNumber(node));
-        const isBelowButton = (node: SourcePosition) =>
-            isBelowLinkButton([...linesAbove, ...lines], linesAbove.length + textLineNumber(node));
+        const isBelowButton = (node: SourcePosition) => isBelowLinkButton(lines, textLineNumber(node));
 
         return {
             a: ({ node, href, children }) => (
@@ -77,7 +63,7 @@ function useCountrySummaryComponents(
             li: ({ children }) => <ListItem>{children}</ListItem>,
             br: () => <LineGap />,
         };
-    }, [text, textAbove, textLineNumbers]);
+    }, [text, textLineNumbers]);
 }
 
 type ButtonItemProps = Readonly<{
@@ -117,10 +103,6 @@ function marginTopForBlankLines({ $blankLinesBefore }: BlockProps): string {
 const TextSection = styled.div`
     > :first-child {
         margin-block-start: 0;
-    }
-
-    & + & {
-        margin-block-start: ${marginTopForBlankLines({ $blankLinesBefore: 1 })};
     }
 `;
 
