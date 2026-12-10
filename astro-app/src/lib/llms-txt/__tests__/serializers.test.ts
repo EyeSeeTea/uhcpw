@@ -327,6 +327,14 @@ describe("serializeLlmsTxt", () => {
         expect(body).toContain("- [UHC Watch - Methods](/methods.md): Methodology");
     });
 
+    it("lists reference PDFs under Optional", () => {
+        const body = serializeLlmsTxt({
+            ...input,
+            externalResources: [{ href: "https://example.org/glossary.pdf", label: "Glossary" }],
+        });
+        expect(body).toContain("## Optional\n\n- [Glossary](https://example.org/glossary.pdf)");
+    });
+
     it("contains no HTML chrome", () => {
         const body = serializeLlmsTxt(input);
         assertNoChrome(body);

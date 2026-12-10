@@ -9,11 +9,13 @@ import uhcwHomeLogo from "@/assets/layout/uhcw-home-logo.png";
 import { href, isActivePath } from "@/lib/href";
 
 interface Props {
+    abbreviationsUrl: string;
+    glossaryUrl: string;
     navItems: readonly NavItem[];
     regionalDisclaimer?: RegionalDisclaimer;
 }
 
-const { navItems, regionalDisclaimer } = Astro.props;
+const { navItems, regionalDisclaimer, abbreviationsUrl, glossaryUrl } = Astro.props;
 
 const isHomePage = isActivePath(Astro.url.pathname, href("/"));
 ---
@@ -25,8 +27,8 @@ const isHomePage = isActivePath(Astro.url.pathname, href("/"));
                 WHO Barcelona Office for Health Systems Financing
             </span>
             <div class="top-links">
-                <a href={href("/abbreviations")} class="top-link">Abbreviations</a>
-                <a href={href("/glossary")} class="top-link">Glossary</a>
+                <a href={abbreviationsUrl} class="top-link" target="_blank" rel="noopener noreferrer">Abbreviations</a>
+                <a href={glossaryUrl} class="top-link" target="_blank" rel="noopener noreferrer">Glossary</a>
                 <a href={href("/methods")} class="top-link">Methods</a>
             </div>
         </div>

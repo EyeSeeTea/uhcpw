@@ -148,14 +148,12 @@ companions so LLM crawlers can read clean page content without HTML chrome:
 | `/index.md`             | `text/markdown`  | `src/lib/llms-txt/home-summary.md`                    |
 | `/about.md`             | `text/markdown`  | Same loader as `/about` (`getAboutPageData`)          |
 | `/methods.md`           | `text/markdown`  | Same loader as `/methods` (`getMethodsPageData`)      |
-| `/glossary.md`          | `text/markdown`  | Same loader as `/glossary` (`getGlossaryPageData`)    |
-| `/abbreviations.md`     | `text/markdown`  | Same loader as `/abbreviations` (`getAbbreviationsPageData`) |
 | `/area-overview.md`  | `text/markdown`  | Map markers from `getHomePageData()` (no HTML route)  |
 
 Serializer logic lives in `src/lib/llms-txt/serializers.ts`; endpoints are
 plain Astro `GET` handlers under `src/pages/`. Editing CMS content
 automatically propagates to the markdown companions on the next build.
-The `/llms.txt` index includes the glossary and abbreviations companions.
+The `/llms.txt` index lists the Glossary and Abbreviations PDFs under Optional. The Astro page and Markdown sources are kept in `src/features/reference-terms/` while these routes are unpublished.
 
 **Charset:** the endpoints emit `Content-Type: text/markdown; charset=utf-8`
 (and `text/plain; charset=utf-8` for `/llms.txt`), but most static hosts apply
