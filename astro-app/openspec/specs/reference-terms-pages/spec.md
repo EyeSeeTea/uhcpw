@@ -2,8 +2,6 @@
 
 ## Purpose
 
-For this release, the interactive reference pages are unpublished. The rendering requirements below apply when the pages are published again.
-
 Provide searchable glossary and abbreviation references from DHIS2 as static Astro pages, while retaining the site's existing visual conventions.
 
 ## Requirements
@@ -107,13 +105,23 @@ The pages SHALL use the shared site layout and title banner, rounded search cont
 - **THEN** the floating back-to-top button appears
 - **AND** following it returns the user to the top of the page
 
-### Requirement: Release serves reference PDFs
+### Requirement: Reference pages are discoverable
 
-The Astro and SPA header, mobile footer, and Methods page SHALL open the corresponding PDF in a new tab. Links SHALL use the configured DHIS2 file URL when available and the original PDF fallback otherwise.
+The glossary and abbreviations pages SHALL use their shared route-specific SEO configuration and appear in the production sitemap.
 
-#### Scenario: The release is built
+#### Scenario: Reference page is built
 
-- **WHEN** the Astro release is built
-- **THEN** the build omits the Glossary and Abbreviations HTML routes and Markdown companions
-- **AND** the sitemap omits both HTML routes
-- **AND** `llms.txt` lists the PDFs under Optional
+- **WHEN** either reference page is generated
+- **THEN** its title and description come from the shared SEO configuration
+- **AND** its public URL appears in the sitemap
+
+### Requirement: SPA reference links open the Astro pages
+
+The SPA header, mobile footer and Methods page SHALL link to the glossary and abbreviations pages at the configured application base path. Links SHALL navigate in the same tab and allow the destination page to record its own page view.
+
+#### Scenario: A reference link is followed from the SPA
+
+- **WHEN** a user selects Glossary or Abbreviations in the SPA
+- **THEN** the browser opens the corresponding Astro page under the configured base path
+- **AND** no additional SPA page view is recorded for the destination
+

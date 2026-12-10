@@ -56,7 +56,3 @@ All test fixtures and test utilities SHALL use clean path-based URLs instead of 
 #### Scenario: Test URLs do not contain hash
 - **WHEN** test data references internal application URLs
 - **THEN** the URLs use the format `https://apps.who.int/dhis2/uhcwatch/indicator-explorer` (not `.../#/indicator-explorer`)
-
-### Requirement: SPA Methods links use client-side navigation
-- **WHEN** a user selects Methods in the SPA header or mobile footer
-- **THEN** React Router renders the SPA Methods page under the configured base path without reloading the document

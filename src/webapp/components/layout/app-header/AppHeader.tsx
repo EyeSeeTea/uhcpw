@@ -4,7 +4,6 @@ import Toolbar from "@material-ui/core/Toolbar";
 import { makeStyles } from "@material-ui/core/styles";
 import { Box, Typography } from "@material-ui/core";
 import styled from "styled-components";
-import { Link as RouterLink } from "react-router-dom";
 
 import whoLogoBlue from "../../../assets/who-logo-blue.png";
 import uhcwHomeLogo from "../../../assets/uhcw-home-logo.png";
@@ -78,7 +77,7 @@ interface AppHeaderProps {
 export const AppHeader: React.FC<AppHeaderProps> = props => {
     const { isScreenRotated = false } = props;
     const classes = useStyles();
-    const { abbreviationsLink, glossaryLink } = useReferenceLinks();
+    const { abbreviationsLink, glossaryLink, methodsLink } = useReferenceLinks();
     const { goToHome, whoLogoWidth, uhcwLogoWidth, isHomePage, isCountryPage } = useAppHeader();
     const isSmallScreen = useIsSmallScreen();
     const menuRowRef = useRef<HTMLDivElement>(null);
@@ -102,9 +101,7 @@ export const AppHeader: React.FC<AppHeaderProps> = props => {
 
                             <MenuTopLink {...glossaryLink}>{i18n.t("Glossary")}</MenuTopLink>
 
-                            <MenuTopLink as={RouterLink} to="/methods">
-                                {i18n.t("Methods")}
-                            </MenuTopLink>
+                            <MenuTopLink {...methodsLink}>{i18n.t("Methods")}</MenuTopLink>
                         </>
                     )}
                 </Toolbar>

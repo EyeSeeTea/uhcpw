@@ -1,13 +1,12 @@
 import React from "react";
 import { Link } from "@material-ui/core";
 import styled from "styled-components";
-import { Link as RouterLink } from "react-router-dom";
 
 import i18n from "../../../../locales";
 import { useReferenceLinks } from "../../../common/hooks/analytics/useReferenceLinks";
 
 export const ReferencePageLinks: React.FC = () => {
-    const { abbreviationsLink, glossaryLink } = useReferenceLinks();
+    const { abbreviationsLink, glossaryLink, methodsLink } = useReferenceLinks();
 
     return (
         <Container>
@@ -15,9 +14,7 @@ export const ReferencePageLinks: React.FC = () => {
 
             <StyledLink {...glossaryLink}>{i18n.t("Glossary")}</StyledLink>
 
-            <StyledLink as={RouterLink} to="/methods">
-                {i18n.t("Methods")}
-            </StyledLink>
+            <StyledLink {...methodsLink}>{i18n.t("Methods")}</StyledLink>
         </Container>
     );
 };

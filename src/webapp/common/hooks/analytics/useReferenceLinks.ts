@@ -1,22 +1,19 @@
-import { useAppContext } from "../../../contexts/app-context";
-import { useAnalytics } from "./useAnalytics";
+import { fullUrlForPath } from "../../../utils/fullUrlForPath";
 
-export function useReferenceLinks() {
-    const { generalContent } = useAppContext();
-    const { sendPageView } = useAnalytics();
+type ReferenceLink = {
+    href: string;
+};
 
+type State = {
+    abbreviationsLink: ReferenceLink;
+    glossaryLink: ReferenceLink;
+    methodsLink: ReferenceLink;
+};
+
+export function useReferenceLinks(): State {
     return {
-        abbreviationsLink: {
-            href: generalContent?.abbreviations?.url || "https://cmyn.short.gy/abbreviations",
-            target: "_blank",
-            rel: "noopener noreferrer",
-            onClick: () => sendPageView({ title: "Abbreviations" }),
-        },
-        glossaryLink: {
-            href: generalContent?.glossary?.url || "https://cmyn.short.gy/glossary",
-            target: "_blank",
-            rel: "noopener noreferrer",
-            onClick: () => sendPageView({ title: "Glossary" }),
-        },
+        abbreviationsLink: { href: fullUrlForPath("/abbreviations") },
+        glossaryLink: { href: fullUrlForPath("/glossary") },
+        methodsLink: { href: fullUrlForPath("/methods") },
     };
 }
