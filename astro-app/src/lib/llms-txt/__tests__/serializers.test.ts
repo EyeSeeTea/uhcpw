@@ -6,6 +6,8 @@ import {
     serializeHomeMarkdown,
     serializeAboutMarkdown,
     serializeMethodsMarkdown,
+    serializeGlossaryMarkdown,
+    serializeAbbreviationsMarkdown,
     serializeAreaOverviewMarkdown,
     serializeLlmsTxt,
 } from "../serializers";
@@ -189,6 +191,48 @@ describe("serializeMethodsMarkdown", () => {
     });
 });
 
+describe("reference Markdown companions", () => {
+    it("sorts glossary terms and includes their definitions", () => {
+        const body = serializeGlossaryMarkdown(
+            [
+                { term: "Zebra", definition: "A definition." },
+                { term: "Access", definition: "Ability to obtain care." },
+            ],
+            "Glossary"
+        );
+        expect(body).toBe("# Glossary\n\n## Access\n\nAbility to obtain care.\n\n## Zebra\n\nA definition.\n");
+        assertNoChrome(body);
+    });
+
+    it("starts every glossary definition with an upper-case letter", () => {
+        const body = serializeGlossaryMarkdown([{ term: "Budget", definition: "see household budget." }], "Glossary");
+        expect(body).toBe("# Glossary\n\n## Budget\n\nSee household budget.\n");
+    });
+
+    it("uses category order and sorts abbreviations within each category", () => {
+        const body = serializeAbbreviationsMarkdown(
+            {
+                categories: [
+                    { code: "general", name: "General" },
+                    { code: "country", name: "Countries" },
+                ],
+                entries: [
+                    { category: "country", abbreviation: "GBR", meaning: "United Kingdom" },
+                    { category: "general", abbreviation: "WHO", meaning: "World Health Organization" },
+                    { category: "general", abbreviation: "UHC", meaning: "Universal health coverage" },
+                ],
+            },
+            "Abbreviations"
+        );
+        expect(body).toContain(
+            "## General\n\n- **UHC**: Universal health coverage\n- **WHO**: World Health Organization"
+        );
+        expect(body).toContain("## Countries\n\n- **GBR**: United Kingdom");
+        expect(body.indexOf("## General")).toBeLessThan(body.indexOf("## Countries"));
+        assertNoChrome(body);
+    });
+});
+
 describe("serializeAreaOverviewMarkdown", () => {
     const features: ReadonlyArray<AreaMarkerFeature> = [
         {
@@ -261,10 +305,6 @@ describe("serializeLlmsTxt", () => {
             { href: "/about.md", title: "UHC Watch - About", description: "About the team" },
             { href: "/methods.md", title: "UHC Watch - Methods", description: "Methodology" },
         ],
-        externalResources: [
-            { href: "https://example.org/abbr", label: "Abbreviations" },
-            { href: "https://example.org/gloss", label: "Glossary" },
-        ],
     };
 
     it("starts with the H1 title", () => {
@@ -287,25 +327,12 @@ describe("serializeLlmsTxt", () => {
         expect(body).toContain("- [UHC Watch - Methods](/methods.md): Methodology");
     });
 
-    it("lists external resources under ## Optional without descriptions when omitted", () => {
-        const body = serializeLlmsTxt(input);
-        expect(body).toContain("## Optional");
-        expect(body).toContain("- [Abbreviations](https://example.org/abbr)\n");
-        expect(body).toContain("- [Glossary](https://example.org/gloss)\n");
-        expect(body).not.toContain("External glossary resource");
-    });
-
-    it("renders external resource description when provided", () => {
+    it("lists reference PDFs under Optional", () => {
         const body = serializeLlmsTxt({
             ...input,
-            externalResources: [{ href: "https://example.org/x", label: "Extra", description: "With description" }],
+            externalResources: [{ href: "https://example.org/glossary.pdf", label: "Glossary" }],
         });
-        expect(body).toContain("- [Extra](https://example.org/x): With description");
-    });
-
-    it("omits the Optional section when no external resources are given", () => {
-        const body = serializeLlmsTxt({ ...input, externalResources: [] });
-        expect(body).not.toContain("## Optional");
+        expect(body).toContain("## Optional\n\n- [Glossary](https://example.org/glossary.pdf)");
     });
 
     it("contains no HTML chrome", () => {

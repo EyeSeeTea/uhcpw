@@ -12,10 +12,10 @@ import {
 } from "@shared/webapp/components/layout/app-footer/footerTextLines";
 
 interface Props {
+    abbreviationsUrl: string;
+    glossaryUrl: string;
     disclaimer?: string;
     privacyPolicyUrl?: string;
-    abbreviationsUrl?: string;
-    glossaryUrl?: string;
 }
 
 const { disclaimer, privacyPolicyUrl, abbreviationsUrl, glossaryUrl } = Astro.props;
@@ -104,10 +104,11 @@ const europeanUnionLines = getEuropeanUnionLines("Co-funded by the European Unio
             <a href={href("/about")} class="mobile-only mobile-about-link">About us</a>
 
             <details class="accordion mobile-only mobile-accordion-glossary">
-                <summary class="accordion-summary">Abbreviations &amp; glossary</summary>
+                <summary class="accordion-summary">Abbreviations, glossary &amp; methods</summary>
                 <div class="accordion-details">
-                    {abbreviationsUrl && <a href={abbreviationsUrl} class="footer-link" target="_blank" rel="noopener noreferrer">Abbreviations</a>}
-                    {glossaryUrl && <a href={glossaryUrl} class="footer-link" target="_blank" rel="noopener noreferrer">Glossary</a>}
+                    <a href={abbreviationsUrl} class="footer-link" target="_blank" rel="noopener noreferrer">Abbreviations</a>
+                    <a href={glossaryUrl} class="footer-link" target="_blank" rel="noopener noreferrer">Glossary</a>
+                    <a href={href("/methods")} class="footer-link">Methods</a>
                 </div>
             </details>
 

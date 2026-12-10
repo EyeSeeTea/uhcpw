@@ -33,22 +33,9 @@ The `## Pages` section of `/llms.txt` SHALL contain one link per curated content
 - **AND** the `## Pages` section contains `[UHC Watch methods: how do we monitor progress towards UHC?](/methods.md)` with the methods route's SEO description
 - **AND** the `## Pages` section contains `[UHC Watch - Area overview](/area-overview.md)` with the area-overview route's SEO description
 
-### Requirement: llms.txt exposes external glossary resources under Optional
+### Requirement: llms.txt lists the reference PDFs
 
-The `## Optional` section of `/llms.txt` SHALL list external resources that complement the site content. At minimum it SHALL include the abbreviations and glossary URLs resolved from `resolveGeneralContentUrls(generalContent)`. Link text SHALL be the human-readable label ("Abbreviations" / "Glossary") with no trailing description (the label is self-explanatory and a generic description would be noise).
-
-#### Scenario: Optional section lists abbreviations and glossary without descriptions
-
-- **WHEN** `/llms.txt` is generated with a `generalContent` that has abbreviation and glossary URLs
-- **THEN** the `## Optional` section contains a link labeled "Abbreviations" pointing at the resolved abbreviations URL
-- **AND** the `## Optional` section contains a link labeled "Glossary" pointing at the resolved glossary URL
-- **AND** each link renders as `- [Label](url)` with no `:`-separated description suffix (the label is self-explanatory; `serializeLlmsTxt` omits the suffix when `LlmsTxtExternalResource.description` is `undefined`)
-
-#### Scenario: Fallback URLs are used when generalContent values are missing
-
-- **WHEN** `generalContent.abbreviations.url` or `.glossary.url` is nullish (`undefined`) or `generalContent` itself is undefined
-- **THEN** `resolveGeneralContentUrls` returns the hardcoded fallback URLs (`https://cmyn.short.gy/abbreviations` / `https://cmyn.short.gy/glossary`)
-- **AND** those fallback URLs appear under `## Optional` in `/llms.txt`
+The `## Optional` section SHALL link to the Abbreviations and Glossary PDFs. Each link SHALL use the configured DHIS2 file URL or its original PDF fallback.
 
 ### Requirement: Each content page has a markdown companion at <path>.md
 
@@ -124,7 +111,7 @@ Markdown companion files SHALL contain only markdown content derived from the pa
 
 ### Requirement: Companion files and llms.txt reuse existing data loaders
 
-The endpoints emitting `/llms.txt` and `/<page>.md` SHALL call the same data-fetching functions used by the corresponding `.astro` pages (`getMethodsPageData`, `getAboutPageData`, `getGeneralContent`). They SHALL NOT introduce a second source of truth for CMS-authored content.
+The endpoints emitting `/llms.txt` and `/<page>.md` SHALL reuse the same CMS data sources used by the corresponding pages. The area overview companion SHALL load countries directly and derive its markers with `buildMapMarkers`, without loading unrelated home content or images.
 
 #### Scenario: Methods companion reflects a CMS content change
 
@@ -141,4 +128,3 @@ The change SHALL be reversible: deleting the new endpoint files, the serializer 
 - **WHEN** the feature is landed
 - **THEN** no existing `.astro` page, layout, component, or React SPA rendering code is modified
 - **AND** `seoRouteConfigs` gains a new entry for `/area-overview` but existing entries are unchanged
-

@@ -2,20 +2,19 @@ import { Future, FutureData } from "../../domain/entities/Future";
 import { GeneralContent } from "../../domain/entities/GeneralContent";
 import { GeneralContentRepository } from "../../domain/repositories/GeneralContentRepository";
 import { D2Api } from "../../types/d2-api";
-import { DataValue, getMainPagesContent } from "./common/getMainPagesContent";
-import { getMethodsProgramEvent } from "./common/getMethodsProgramEvent";
-import { Maybe } from "../../types/utils";
+import { getMainPagesContent } from "./common/getMainPagesContent";
+import { D2Event, getMethodsProgramEvent } from "./common/getMethodsProgramEvent";
+
+const methodsFileDataElements = {
+    abbreviations: "xSn2Dh8uFGT",
+    glossary: "PEgZ92ijQMJ",
+} as const;
 
 const mainPageDataElements = {
     footerDisclaimer: "zCBDjsjnsC0",
     aboutUsTitle: "gYzFGI0mMLQ",
     aboutUsSubtitle: "aY5eSBLrOMc",
     cookiesPolicyUrl: "FQr8rUGtOVC",
-} as const;
-
-const methodProgramDataElements = {
-    abbreviationsFile: "xSn2Dh8uFGT",
-    glossaryFile: "PEgZ92ijQMJ",
 } as const;
 
 const regionalPageMobilePopUpDataElements = {
@@ -30,17 +29,10 @@ export class GeneralContentD2Repository implements GeneralContentRepository {
     get(): FutureData<GeneralContent> {
         return Future.joinObj({
             mainPageContent: getMainPagesContent(this.api),
-            methodsEvent: getMethodsProgramEvent(this.api),
-        }).flatMap(results => this.buildGeneralContent(results));
-    }
-
-    buildGeneralContent(results: {
-        mainPageContent: DataValue[];
-        methodsEvent: Maybe<D2Event>;
-    }): FutureData<GeneralContent> {
-        const { mainPageContent, methodsEvent } = results;
-
-        return Future.success({
+            methodsEvent: getMethodsProgramEvent(this.api).flatMapError(() => Future.success(undefined)),
+        }).map(({ mainPageContent, methodsEvent }) => ({
+            abbreviations: { url: this.getFileUrl(methodsEvent, methodsFileDataElements.abbreviations) },
+            glossary: { url: this.getFileUrl(methodsEvent, methodsFileDataElements.glossary) },
             footer: {
                 disclaimer:
                     mainPageContent.find(dv => dv.dataElement === mainPageDataElements.footerDisclaimer)?.value || "",
@@ -54,12 +46,6 @@ export class GeneralContentD2Repository implements GeneralContentRepository {
                 policyUrl:
                     mainPageContent.find(dv => dv.dataElement === mainPageDataElements.cookiesPolicyUrl)?.value || "",
             },
-            abbreviations: {
-                url: this.getFileUrl(methodsEvent, methodProgramDataElements.abbreviationsFile),
-            },
-            glossary: {
-                url: this.getFileUrl(methodsEvent, methodProgramDataElements.glossaryFile),
-            },
             regionalPageMobilePopUp: {
                 disclaimer:
                     mainPageContent.find(dv => dv.dataElement === regionalPageMobilePopUpDataElements.disclaimer)
@@ -72,19 +58,14 @@ export class GeneralContentD2Repository implements GeneralContentRepository {
                     mainPageContent.find(dv => dv.dataElement === regionalPageMobilePopUpDataElements.disclaimerUrl)
                         ?.value || "",
             },
-        });
+        }));
     }
 
-    getFileUrl(event: Maybe<D2Event>, fieldId: string): Maybe<string> {
-        if (!event) return undefined;
-        const url = `${this.api.baseUrl}/api/events/files?dataElementUid=${fieldId}&eventUid=${event.event}`;
+    private getFileUrl(event: D2Event | undefined, dataElementId: string): string | undefined {
+        if (!event?.dataValues.some(value => value.dataElement === dataElementId && value.value)) return undefined;
 
-        return url;
+        const baseUrl = this.api.baseUrl.replace(/\/$/, "");
+        const query = new URLSearchParams({ dataElementUid: dataElementId, eventUid: event.event });
+        return `${baseUrl}/api/events/files?${query}`;
     }
-}
-
-export interface D2Event {
-    event: string;
-    dataValues: DataValue[];
-    eventDate: string;
 }

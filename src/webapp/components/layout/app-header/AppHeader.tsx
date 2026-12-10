@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useRef } from "react";
 import MuiAppBar from "@material-ui/core/AppBar";
 import Toolbar from "@material-ui/core/Toolbar";
 import { makeStyles } from "@material-ui/core/styles";
-import { Box, Hidden, Typography } from "@material-ui/core";
+import { Box, Typography } from "@material-ui/core";
 import styled from "styled-components";
+import { Link as RouterLink } from "react-router-dom";
 
 import whoLogoBlue from "../../../assets/who-logo-blue.png";
 import uhcwHomeLogo from "../../../assets/uhcw-home-logo.png";
@@ -13,6 +14,7 @@ import { MobileMenu } from "./MobileMenu";
 import { useAppHeader } from "./useAppHeader";
 import { BREAKPOINT_WIDTH_SMALL_SCREEN, useIsSmallScreen } from "../../../common/hooks/screen/useIsSmallScreen";
 import { DesktopMenu } from "./DesktopMenu";
+import { useShowsDesktopMenu } from "./useShowsDesktopMenu";
 import { useReferenceLinks } from "../../../common/hooks/analytics/useReferenceLinks";
 
 export const useStyles = makeStyles(theme => ({
@@ -79,6 +81,8 @@ export const AppHeader: React.FC<AppHeaderProps> = props => {
     const { abbreviationsLink, glossaryLink } = useReferenceLinks();
     const { goToHome, whoLogoWidth, uhcwLogoWidth, isHomePage, isCountryPage } = useAppHeader();
     const isSmallScreen = useIsSmallScreen();
+    const menuRowRef = useRef<HTMLDivElement>(null);
+    const showsDesktopMenu = useShowsDesktopMenu(menuRowRef);
 
     return (
         <div className={classes.root}>
@@ -92,15 +96,21 @@ export const AppHeader: React.FC<AppHeaderProps> = props => {
 
                     <Box className={classes.rest} />
 
-                    <Hidden mdDown>
-                        <MenuTopLink {...abbreviationsLink}>{i18n.t("Abbreviations")}</MenuTopLink>
+                    {!isSmallScreen && (
+                        <>
+                            <MenuTopLink {...abbreviationsLink}>{i18n.t("Abbreviations")}</MenuTopLink>
 
-                        <MenuTopLink {...glossaryLink}>{i18n.t("Glossary")}</MenuTopLink>
-                    </Hidden>
+                            <MenuTopLink {...glossaryLink}>{i18n.t("Glossary")}</MenuTopLink>
+
+                            <MenuTopLink as={RouterLink} to="/methods">
+                                {i18n.t("Methods")}
+                            </MenuTopLink>
+                        </>
+                    )}
                 </Toolbar>
 
                 <Toolbar className={classes.toolbarBottom}>
-                    <FlexContainer isFullWidth>
+                    <FlexContainer isFullWidth ref={menuRowRef}>
                         <FlexLogoContainer isCountryPage={isCountryPage}>
                             <LogoContainer>
                                 <img
@@ -129,13 +139,7 @@ export const AppHeader: React.FC<AppHeaderProps> = props => {
 
                         <FlexContainer>
                             <MenuContainer>
-                                <Hidden lgUp>
-                                    <MobileMenu isScreenRotated={isScreenRotated} />
-                                </Hidden>
-
-                                <Hidden mdDown>
-                                    <DesktopMenu />
-                                </Hidden>
+                                {showsDesktopMenu ? <DesktopMenu /> : <MobileMenu isScreenRotated={isScreenRotated} />}
                             </MenuContainer>
                         </FlexContainer>
                     </FlexContainer>

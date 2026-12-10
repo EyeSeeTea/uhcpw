@@ -10,7 +10,7 @@ Any static assets, like images, can be placed in the `public/` directory.
 
 ## 🧞 Commands
 
-All commands are run from the root of the project, from a terminal:
+All commands are run from `astro-app/`, using Node.js >=22.12.0:
 
 | Command                   | Action                                           |
 | :------------------------ | :----------------------------------------------- |
@@ -20,6 +20,19 @@ All commands are run from the root of the project, from a terminal:
 | `yarn run preview`         | Preview your build locally, before deploying     |
 | `yarn run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `yarn run astro -- --help` | Get help using the Astro CLI                     |
+
+### Sharp installation
+
+Sharp is a direct dependency used to optimize downloaded images. If a system-installed
+`libvips` makes Sharp attempt a source build, install with the bundled binaries instead:
+
+```sh
+SHARP_IGNORE_GLOBAL_LIBVIPS=1 yarn install
+```
+
+Relying only on Astro's optional Sharp dependency can let Yarn skip it after a failed
+install, leading to `Cannot find package 'sharp'` during prerendering. Keep Sharp
+declared directly in this app's dependencies.
 
 ## Astro Documentation
 
@@ -140,6 +153,7 @@ companions so LLM crawlers can read clean page content without HTML chrome:
 Serializer logic lives in `src/lib/llms-txt/serializers.ts`; endpoints are
 plain Astro `GET` handlers under `src/pages/`. Editing CMS content
 automatically propagates to the markdown companions on the next build.
+The `/llms.txt` index lists the Glossary and Abbreviations PDFs under Optional. The Astro page and Markdown sources are kept in `src/features/reference-terms/` while these routes are unpublished.
 
 **Charset:** the endpoints emit `Content-Type: text/markdown; charset=utf-8`
 (and `text/plain; charset=utf-8` for `/llms.txt`), but most static hosts apply

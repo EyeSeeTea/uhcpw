@@ -1,0 +1,311 @@
+.reference-content {
+    padding: 48px 64px 80px;
+    font-size: var(--font-size-sm);
+}
+
+.reference-content [hidden] {
+    display: none;
+}
+
+.reference-alphabet,
+.reference-group-nav,
+.reference-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+
+.reference-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+}
+
+[data-reference-page="abbreviations"] .reference-filter-bar {
+    margin-bottom: 4px;
+}
+
+.reference-filter-bar .reference-alphabet,
+.reference-filter-bar .reference-actions {
+    margin: 0;
+}
+
+.reference-filter-bar .reference-actions {
+    margin-inline-start: auto;
+}
+
+.reference-filter-bar .reference-actions:not(:has(> button:not([hidden]))) {
+    display: none;
+}
+
+.reference-button,
+.reference-alphabet button,
+.reference-group-nav a {
+    border: 1px solid var(--color-accent-primary);
+    border-radius: 20px;
+    padding: 6px 12px;
+    background: var(--color-accent-primary);
+    color: white;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.reference-alphabet button {
+    display: grid;
+    place-items: center;
+    inline-size: 38px;
+    block-size: 38px;
+    padding: 0;
+    line-height: 1;
+}
+
+/* Touch screens keep the hover style on the last place touched, so a button would look selected while scrolling */
+@media (hover: hover) {
+    .reference-button:hover,
+    .reference-alphabet button:enabled[aria-pressed="false"]:hover,
+    .reference-group-nav a:hover {
+        background: var(--color-accent-primary-dark);
+    }
+}
+
+.reference-letter-select {
+    display: none;
+    font-weight: 700;
+}
+
+.reference-letter-select select {
+    margin-inline-start: 8px;
+    padding: 4px 10px;
+    border: 1px solid #d6d3d3;
+    border-radius: 20px;
+    background: white;
+    font: inherit;
+}
+
+.reference-alphabet button[aria-pressed="true"] {
+    color: var(--color-accent-primary-dark);
+    background: white;
+}
+
+.reference-alphabet button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.reference-link {
+    margin-left: auto;
+    border: 0;
+    background: none;
+    color: var(--color-accent-primary-dark);
+    font: inherit;
+    cursor: pointer;
+}
+
+.reference-group-nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin-bottom: 4px;
+    padding: 8px 0;
+    background: white;
+}
+
+.reference-entries {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 40px;
+    margin: 0;
+}
+
+.reference-entry {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-grey-light);
+}
+
+.reference-entry,
+.abbreviation-group,
+.reference-content [data-empty] {
+    scroll-margin-top: calc(var(--reference-section-nav-height, 0px) + 12px);
+}
+
+.reference-term {
+    display: block;
+    margin: 0 0 4px;
+    font-size: inherit;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.reference-term button {
+    display: block;
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: inherit;
+}
+
+.reference-term button:enabled {
+    cursor: pointer;
+}
+
+.reference-term button:enabled:hover {
+    text-decoration: underline;
+}
+
+.reference-entry p,
+.definition-preview,
+.definition-full {
+    margin: 0;
+    line-height: 1.43;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.reference-entry summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.reference-entry summary::-webkit-details-marker {
+    display: none;
+}
+
+.reference-entry:has(details:not([open])) .reference-term button {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.reference-entry details:not([open]) .definition-full,
+.reference-entry details[open] .definition-preview {
+    display: none;
+}
+
+.abbreviation-group {
+    margin-top: 24px;
+}
+
+.abbreviation-group h2 {
+    margin: 0 0 2px;
+    font-size: inherit;
+    color: var(--color-accent-primary-dark);
+}
+
+.reference-entry dt,
+.reference-entry dd {
+    display: inline;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.reference-entry dt {
+    margin-inline-end: 6px;
+    font-weight: 700;
+}
+
+.reference-entry dt a {
+    color: var(--color-accent-primary-dark);
+    text-decoration: none;
+}
+
+.reference-entry dt a:hover {
+    text-decoration: underline;
+}
+
+:where(.language-abbreviations) .reference-entry {
+    display: grid;
+    grid-template-columns: 4ch minmax(0, 1fr);
+    column-gap: 8px;
+}
+
+.language-abbreviations dt {
+    margin-inline-end: 0;
+}
+
+.back-to-top button {
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.back-to-top button svg {
+    font-size: 56px;
+}
+
+.reference-content :focus-visible {
+    outline: 3px solid var(--color-accent-secondary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    .reference-entries {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .reference-content {
+        padding: 48px 24px 40px;
+    }
+
+    .reference-alphabet button {
+        display: none;
+    }
+
+    .reference-letter-select {
+        display: block;
+    }
+
+    /* "Clear filters" next to the letter selector, and "Expand all definitions" on its own line */
+    .reference-filter-bar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+    }
+
+    .reference-actions:not([hidden]) {
+        display: contents;
+    }
+
+    .reference-actions .reference-link {
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
+
+    .reference-entries {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media print {
+    .page-banner .banner-search,
+    .reference-filter-bar,
+    .reference-alphabet,
+    .reference-actions,
+    .reference-group-nav,
+    .back-to-top,
+    .reference-entry details .definition-preview {
+        display: none !important;
+    }
+
+    .reference-entry details:not([open]) .definition-full {
+        display: inline;
+    }
+
+    .reference-entry:has(details:not([open])) .reference-term button {
+        white-space: normal;
+    }
+
+    .reference-entries {
+        display: block;
+    }
+}

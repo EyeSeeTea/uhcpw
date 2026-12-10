@@ -1,13 +1,13 @@
-import { Maybe } from "../../types/utils";
-
 export type GeneralContent = {
     footer: FooterContent;
     aboutUs: AboutUsContent;
     cookies: CookiesDisclaimerContent;
-    abbreviations: FileUrl;
-    glossary: FileUrl;
+    abbreviations?: FileUrl;
+    glossary?: FileUrl;
     regionalPageMobilePopUp: RegionalPageMobilePopUpContent;
 };
+
+type FileUrl = { url: string | undefined };
 
 export type RegionalPageMobilePopUpContent = {
     disclaimer: string;
@@ -26,8 +26,4 @@ export type AboutUsContent = {
 
 export type CookiesDisclaimerContent = {
     policyUrl: string;
-};
-
-export type FileUrl = {
-    url: Maybe<string>;
 };

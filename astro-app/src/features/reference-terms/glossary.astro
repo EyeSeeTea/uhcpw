@@ -1,0 +1,67 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { getSeoConfigForAstroRoute } from "@/lib/seo";
+import PageBanner from "@/components/layout/PageBanner.astro";
+import ReferenceAlphabet from "@/components/reference-terms/ReferenceAlphabet.astro";
+import ReferenceSearch from "@/components/reference-terms/ReferenceSearch.astro";
+import { ScrollToTopButton } from "@/islands/reference-terms/ScrollToTopButton";
+import { getGlossaryPageData } from "@/data/reference-terms/reference-terms-data";
+import { getGeneralContent } from "@/data/general-content";
+import { buildGlossaryEntries } from "@/data/reference-terms/reference-terms-view";
+import "@/styles/reference-terms.css";
+
+const [data, generalContent] = await Promise.all([getGlossaryPageData(), getGeneralContent()]);
+const previewLength = 150;
+const entries = buildGlossaryEntries(data).map(entry => ({
+    ...entry,
+    preview: entry.definition.length > previewLength
+        ? entry.definition.slice(0, previewLength + 1).replace(/\s+\S*$/, "").slice(0, previewLength).trimEnd() + "…"
+        : undefined,
+}));
+---
+<Layout generalContent={generalContent} seo={getSeoConfigForAstroRoute(Astro.url.pathname)}>
+    <div data-reference-page="glossary">
+        <PageBanner title="Glossary">
+            <ReferenceSearch slot="search" label="Search terms and definitions" />
+        </PageBanner>
+        <div class="reference-content">
+            <div class="reference-filter-bar">
+                <ReferenceAlphabet initials={entries.map(entry => entry.initial)} />
+                <div class="reference-actions" hidden>
+                    <button type="button" class="reference-button" data-reset hidden>Clear filters</button>
+                    {entries.some(entry => entry.preview) && <button type="button" class="reference-link" data-expand>Expand all definitions</button>}
+                </div>
+            </div>
+            <div class="reference-entries">
+                {entries.map(entry => (
+                    <article class="reference-entry" id={entry.id} data-entry data-search={`${entry.term} ${entry.definition}`} data-initial={entry.initial}>
+                        {entry.preview ? (
+                            <>
+                                <h2 class="reference-term">
+                                    <button type="button" data-definition-toggle aria-controls={`definition-${entry.id}`} aria-expanded="false" disabled>
+                                        {entry.term}
+                                    </button>
+                                </h2>
+                                <details id={`definition-${entry.id}`}>
+                                    <summary>
+                                        <span class="definition-preview">{entry.preview}</span>
+                                        <span class="definition-full">{entry.definition}</span>
+                                    </summary>
+                                </details>
+                            </>
+                        ) : (
+                            <>
+                                <h2 class="reference-term">{entry.term}</h2>
+                                <p>{entry.definition}</p>
+                            </>
+                        )}
+                    </article>
+                ))}
+            </div>
+            <p data-empty role="status" hidden>{entries.length ? "No entries found. Try another search or clear the filters." : "No glossary entries available."}</p>
+            {entries.length === 0 && <p>No glossary entries available.</p>}
+            <div class="back-to-top"><ScrollToTopButton client:only="react" /></div>
+        </div>
+    </div>
+</Layout>
+<script>import { initReferencePage } from "@/scripts/reference-terms/reference-terms-client"; initReferencePage("glossary");</script>

@@ -110,10 +110,6 @@ export const DesktopMenu: React.FC = () => {
                 })}
             </Menu>
 
-            <Button className={classes.menu} activeClassName={classes.menuActive} component={NavLink} to={"/methods"}>
-                {i18n.t("Methods")}
-            </Button>
-
             <Button
                 className={classes.menu}
                 activeClassName={classes.menuActive}

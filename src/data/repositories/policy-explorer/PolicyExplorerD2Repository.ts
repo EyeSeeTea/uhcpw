@@ -59,9 +59,9 @@ const FILE_NAME = "PolicyExplorer";
 
 export const categoriesNameWithLessThan31Chars: Record<string, string> = {
     Dg4b8bTfEIr: "Changes in coverage policy",
-    u800TAhsIBY: "User charges by health care",
+    u800TAhsIBY: "User charges by care",
     e6cfI6vWYEF: "Main gaps in financed coverage",
-    u800TAhsIBY_Cat: "User charges for covered health",
+    u800TAhsIBY_Cat: "User charges by care (chart)",
     Nx6S3aQkvWe: "Entitlements for undocumented",
 };
 

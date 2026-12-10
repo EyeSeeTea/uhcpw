@@ -57,7 +57,7 @@ $ cd astro-app && yarn start
 $ docker compose up
 ```
 
-Then open `http://localhost:3000`. The proxy routes `/about` and `/methods` to Astro, and everything else to the SPA.
+Then open `http://localhost:3000`. The proxy serves content pages such as `/about` and `/methods` from Astro and sends the remaining application routes to the SPA. Within the SPA, Methods opens through client-side navigation. Glossary and Abbreviations links open the PDFs in new tabs. The Astro reference pages and their Markdown companions are unpublished for this release.
 
 To add more Astro pages to the proxy, edit `dev/httpd.conf` and add `ProxyPass`/`ProxyPassReverse` entries before the SPA catch-all block.
 
