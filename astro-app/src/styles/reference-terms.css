@@ -16,8 +16,7 @@
     display: none;
 }
 
-.reference-alphabet,
-.reference-group-nav {
+.reference-alphabet {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -41,8 +40,7 @@
     margin: 0;
 }
 
-.reference-alphabet button,
-.reference-group-nav a {
+.reference-alphabet button {
     border: 1px solid var(--color-accent-primary);
     border-radius: 20px;
     padding: 6px 12px;
@@ -64,8 +62,7 @@
 
 /* Touch screens keep the hover style on the last place touched, so a button would look selected while scrolling */
 @media (hover: hover) {
-    .reference-alphabet button:enabled[aria-pressed="false"]:hover,
-    .reference-group-nav a:hover {
+    .reference-alphabet button:enabled[aria-pressed="false"]:hover {
         background: var(--color-accent-primary-dark);
     }
 }
@@ -103,16 +100,8 @@
     cursor: pointer;
 }
 
-.reference-group-nav {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    margin-bottom: 4px;
-    padding: 8px 0;
-    background: white;
-}
-
-.reference-entries {
+.reference-entries,
+.abbreviation-groups {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 40px;
@@ -127,7 +116,7 @@
 .reference-entry,
 .abbreviation-group,
 .reference-content [data-empty] {
-    scroll-margin-top: calc(var(--reference-section-nav-height, 0px) + 12px);
+    scroll-margin-top: 12px;
 }
 
 .reference-term {
@@ -205,14 +194,44 @@
     transform: rotate(180deg);
 }
 
-.abbreviation-group {
-    margin-top: 24px;
+.abbreviation-groups {
+    align-items: start;
+    row-gap: 24px;
+    margin-block-start: 24px;
+}
+
+.abbreviation-entries {
+    margin: 0;
+}
+
+.abbreviation-group-empty {
+    margin: 0;
+    padding-block: 10px;
+}
+
+.abbreviation-filter-status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .abbreviation-group h2 {
-    margin: 0 0 2px;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    margin: 0;
+    padding-block: 8px 4px;
+    background: var(--color-white);
     font-size: inherit;
     color: var(--color-accent-primary-dark);
+}
+
+.abbreviation-group .reference-entry {
+    scroll-margin-top: calc(2lh + 16px);
 }
 
 .reference-entry dt,
@@ -266,6 +285,10 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: 24px;
     }
+
+    .abbreviation-groups {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 @media (max-width: 600px) {
@@ -295,10 +318,13 @@
 }
 
 @media print {
+    .abbreviation-group h2 {
+        position: static;
+    }
+
     .page-banner .banner-search,
     .reference-filter-bar,
     .reference-alphabet,
-    .reference-group-nav,
     .back-to-top,
     .reference-entry details .definition-preview,
     .definition-indicator {
@@ -313,7 +339,8 @@
         white-space: normal;
     }
 
-    .reference-entries {
+    .reference-entries,
+    .abbreviation-groups {
         display: block;
     }
 }

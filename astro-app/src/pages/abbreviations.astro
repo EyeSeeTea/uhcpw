@@ -7,11 +7,16 @@ import ReferenceSearch from "@/components/reference-terms/ReferenceSearch.astro"
 import { ScrollToTopButton } from "@/islands/reference-terms/ScrollToTopButton";
 import { getAbbreviationsPageData } from "@/data/reference-terms/reference-terms-data";
 import { getGeneralContent } from "@/data/general-content";
-import { buildAbbreviationGroups, glossaryInitial, referenceId } from "@/data/reference-terms/reference-terms-view";
+import { buildAbbreviationGroups, glossaryInitial } from "@/data/reference-terms/reference-terms-view";
 import "@/styles/reference-terms.css";
 
 const [{ entries, categories }, generalContent] = await Promise.all([getAbbreviationsPageData(), getGeneralContent()]);
 const groups = buildAbbreviationGroups({ entries, categories });
+const categoryHeadings = new Map([
+    ["GENERAL", "General"],
+    ["COUNTRIES_TERRITORIES_ENTITIES", "Countries & areas"],
+    ["LANGUAGE", "Languages"],
+]);
 ---
 <Layout stickyContent generalContent={generalContent} seo={getSeoConfigForAstroRoute(Astro.url.pathname)}>
     <div data-reference-page="abbreviations">
@@ -22,27 +27,27 @@ const groups = buildAbbreviationGroups({ entries, categories });
             <div class="reference-filter-bar">
                 <ReferenceAlphabet initials={entries.map(entry => glossaryInitial(entry.abbreviation))} />
             </div>
-            <nav class="reference-group-nav" aria-label="Jump to category">
-                {groups.map(group => <a href={`#${group.id}`} data-group-link>{group.name}</a>)}
-            </nav>
-            <p data-empty role="status" hidden>No abbreviations found. Try another search or clear the filters.</p>
-            {groups.map(group => (
-                <section
-                    class:list={["abbreviation-group", { "language-abbreviations": referenceId(group.name) === "language-abbreviations" }]}
-                    id={group.id}
-                    data-group
-                >
-                    <h2>{group.name}</h2>
-                    <dl class="reference-entries">
-                        {group.entries.map(entry => (
-                            <div class="reference-entry" id={entry.id} data-entry data-initial={glossaryInitial(entry.abbreviation)} data-search={`${entry.abbreviation} ${entry.meaning}`}>
-                                <dt><a href={`#${entry.id}`}>{entry.abbreviation}</a></dt>
-                                <dd>{entry.meaning}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                </section>
-            ))}
+            <p class="abbreviation-filter-status" data-filter-status role="status"></p>
+            <div class="abbreviation-groups">
+                {groups.map(group => (
+                    <section
+                        class:list={["abbreviation-group", { "language-abbreviations": group.code === "LANGUAGE" }]}
+                        id={group.id}
+                        data-group
+                    >
+                        <h2>{categoryHeadings.get(group.code) ?? group.name}</h2>
+                        <p class="abbreviation-group-empty" data-group-empty hidden>No matches</p>
+                        <dl class="abbreviation-entries">
+                            {group.entries.map(entry => (
+                                <div class="reference-entry" id={entry.id} data-entry data-initial={glossaryInitial(entry.abbreviation)} data-search={`${entry.abbreviation} ${entry.meaning}`}>
+                                    <dt><a href={`#${entry.id}`}>{entry.abbreviation}</a></dt>
+                                    <dd>{entry.meaning}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
+                ))}
+            </div>
             {entries.length === 0 && <p>No abbreviations available.</p>}
             <div class="back-to-top"><ScrollToTopButton client:only="react" /></div>
         </div>
