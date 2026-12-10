@@ -6,7 +6,7 @@ import Header from "@/components/layout/Header.astro";
 import Footer from "@/components/layout/Footer.astro";
 import SeoHead from "@/components/seo/SeoHead.astro";
 import Analytics from "@/components/analytics/Analytics.astro";
-import { resolveRegionalDisclaimer } from "@/data/general-content";
+import { resolveGeneralContentUrls, resolveRegionalDisclaimer } from "@/data/general-content";
 import { getNavItems } from "@/data/navigation";
 import themeCSS from "@/styles/theme.css?inline";
 import faviconUrl from "@/assets/favicon.ico?url";
@@ -25,6 +25,7 @@ interface Props {
 
 const { seo = defaultSeoConfig, generalContent, stickyContent } = Astro.props;
 
+const referenceUrls = resolveGeneralContentUrls(generalContent);
 const regionalDisclaimer = resolveRegionalDisclaimer(generalContent);
 const navItems = await getNavItems();
 
@@ -76,6 +77,7 @@ const fontFaceCSS = `
     </head>
     <body>
         <Header
+            {...referenceUrls}
             navItems={navItems}
             regionalDisclaimer={regionalDisclaimer}
         />
@@ -83,6 +85,7 @@ const fontFaceCSS = `
             <slot />
         </main>
         <Footer
+            {...referenceUrls}
             disclaimer={generalContent?.footer.disclaimer}
             privacyPolicyUrl={generalContent?.cookies.policyUrl}
         />

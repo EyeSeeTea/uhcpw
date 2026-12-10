@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, screen, within } from "@testing-library/react";
+import { createMemoryHistory } from "history";
 import { customRenderWithRouterMatch } from "../../../../../utils/tests-ui";
 import { AppFooter } from "../../app-footer/AppFooter";
 import { AppHeader } from "../AppHeader";
@@ -13,7 +14,7 @@ jest.mock("../../../../common/hooks/screen/useIsSmallScreen", () => ({
 
 describe("SPA reference navigation", () => {
     it("keeps the top links available when the header uses the hamburger menu above the mobile footer breakpoint", () => {
-        renderNavigation(false);
+        const history = renderNavigation(false);
         const header = within(screen.getByRole("banner"));
 
         expect(header.getByRole("button")).toHaveAttribute("aria-haspopup", "true");
@@ -22,14 +23,21 @@ describe("SPA reference navigation", () => {
             "Glossary",
             "Methods",
         ]);
-        expect(header.getByRole("link", { name: "Methods" })).toHaveAttribute(
+        expect(header.getByRole("link", { name: "Abbreviations" })).toHaveAttribute(
             "href",
-            expect.stringMatching(/\/methods$/)
+            "https://cmyn.short.gy/abbreviations"
         );
+        expect(header.getByRole("link", { name: "Glossary" })).toHaveAttribute(
+            "href",
+            "https://cmyn.short.gy/glossary"
+        );
+        expect(header.getByRole("link", { name: "Glossary" })).toHaveAttribute("target", "_blank");
+        fireEvent.click(header.getByRole("link", { name: "Methods" }));
+        expect(history.location.pathname).toBe("/methods");
     });
 
     it("moves the links to the mobile footer and omits Methods from the hamburger menu", async () => {
-        renderNavigation(true);
+        const history = renderNavigation(true);
         const header = within(screen.getByRole("banner"));
 
         expect(header.queryByRole("link", { name: "Methods" })).toBeNull();
@@ -47,20 +55,22 @@ describe("SPA reference navigation", () => {
                 .getAllByRole("link")
                 .map(link => link.textContent)
         ).toEqual(["Abbreviations", "Glossary", "Methods"]);
-        expect(within(accordion).getByRole("link", { name: "Methods" })).toHaveAttribute(
-            "href",
-            expect.stringMatching(/\/methods$/)
-        );
+        fireEvent.click(within(accordion).getByRole("link", { name: "Methods" }));
+        expect(history.location.pathname).toBe("/methods");
     });
 });
 
 function renderNavigation(isSmallScreen: boolean) {
     mockIsSmallScreen.mockReturnValue(isSmallScreen);
-    return customRenderWithRouterMatch(
+    const history = createMemoryHistory({ initialEntries: ["/indicator-explorer"] });
+    customRenderWithRouterMatch(
         <>
             <AppHeader />
             <AppFooter />
         </>,
-        { path: "/indicator-explorer", route: "/indicator-explorer" }
+        { path: "/indicator-explorer", route: "/indicator-explorer" },
+        undefined,
+        history
     );
+    return history;
 }

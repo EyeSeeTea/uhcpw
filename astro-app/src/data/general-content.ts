@@ -10,10 +10,27 @@ export const getGeneralContent = buildCache(
         runFuture(getServerCompositionRoot().general.getContent.execute(), "generalContent.get")
 );
 
+const FALLBACK_ABBREVIATIONS_URL = "https://cmyn.short.gy/abbreviations";
+const FALLBACK_GLOSSARY_URL = "https://cmyn.short.gy/glossary";
+
+export interface ResolvedUrls {
+    readonly abbreviationsUrl: string;
+    readonly glossaryUrl: string;
+}
+
 export interface RegionalDisclaimer {
     readonly disclaimerHtml: string;
     readonly buttonText: string | undefined;
     readonly buttonUrl: string | undefined;
+}
+
+export function resolveGeneralContentUrls(
+    generalContent: Pick<GeneralContent, "abbreviations" | "glossary"> | undefined
+): ResolvedUrls {
+    return {
+        abbreviationsUrl: normalizeUrl(generalContent?.abbreviations?.url) ?? FALLBACK_ABBREVIATIONS_URL,
+        glossaryUrl: normalizeUrl(generalContent?.glossary?.url) ?? FALLBACK_GLOSSARY_URL,
+    };
 }
 
 // Resolves the regional-overview mobile disclaimer popup content. Uses the
