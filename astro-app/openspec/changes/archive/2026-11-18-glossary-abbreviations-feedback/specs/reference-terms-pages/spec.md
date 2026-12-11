@@ -61,3 +61,11 @@ The pages SHALL use the shared site layout and title banner, rounded search cont
 - **WHEN** a user scrolls down either reference page
 - **THEN** the floating back-to-top button appears
 - **AND** following it returns the user to the top of the page
+
+### Requirement: Reference page controls reflect follow-up feedback
+
+Both pages SHALL align their right content inset with About Us in the full desktop header and with the visible hamburger icon whenever the hamburger menu is shown. Search and letter filters SHALL be reset through the search input and the All option. The glossary bulk control SHALL use “Expand” and “Collapse”, and collapsed previews SHALL end with an ellipsis followed by the blue Methods chevron. The full definition summary SHALL remain clickable.
+
+### Requirement: Abbreviation categories occupy separate columns
+
+The Abbreviations page SHALL follow the DHIS2 category option order, with one group per column on desktop. The standard category headings SHALL read General, Countries & areas, and Languages. Category jump buttons SHALL be omitted. Groups SHALL stack in one column at 900px or less. A category heading SHALL stay at the top of the viewport while its group is being scrolled. A focused abbreviation SHALL scroll into view if the heading covers it. When filters hide every entry in a category, the heading SHALL remain visible and the group SHALL show “No matches”.

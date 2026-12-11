@@ -2,8 +2,6 @@
 
 ## Purpose
 
-For this release, the interactive reference pages are unpublished. The rendering requirements below apply when the pages are published again.
-
 Provide searchable glossary and abbreviation references from DHIS2 as static Astro pages, while retaining the site's existing visual conventions.
 
 ## Requirements
@@ -25,7 +23,7 @@ The Astro data module SHALL fetch glossary and abbreviation entries through the 
 
 ### Requirement: Glossary supports finding and reading definitions
 
-The `/glossary` page SHALL display terms alphabetically, with short definitions shown in full and longer definitions collapsed to a preview of up to 150 characters followed by an ellipsis. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. Users SHALL be able to clear active filters and expand or collapse all definitions using controls above the entries.
+The `/glossary` page SHALL display terms alphabetically, with short definitions shown in full and longer definitions collapsed to a preview of up to 150 characters followed by an ellipsis and the blue Methods chevron. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. The bulk definition control SHALL be labeled “Expand” when any definition is collapsed and “Collapse” when all definitions are open.
 
 #### Scenario: Search and letter filter are combined
 
@@ -35,7 +33,7 @@ The `/glossary` page SHALL display terms alphabetically, with short definitions 
 
 #### Scenario: Definition is expanded
 
-- **WHEN** a user selects the title or preview of a collapsed glossary term
+- **WHEN** a user selects the title or anywhere in the preview of a collapsed glossary term
 - **THEN** the entry displays its full title and definition
 - **AND** selecting it again restores the preview
 
@@ -46,26 +44,38 @@ The `/glossary` page SHALL display terms alphabetically, with short definitions 
 
 ### Requirement: Abbreviations are grouped by category
 
-The `/abbreviations` page SHALL display abbreviation meanings in groups named and ordered using DHIS2 category options. Entries within each group SHALL be sorted alphabetically. Search SHALL match abbreviations and meanings without regard to case or accents. An initial-letter filter SHALL narrow abbreviations across all categories and combine with search. Category links SHALL use readable, unique fragment identifiers.
+The `/abbreviations` page SHALL use DHIS2 option codes for group membership and option sort order for group placement. The three standard options SHALL appear under the headings General, Countries & areas, and Languages. Additional options SHALL use their DHIS2 display names. Entries within each group SHALL be sorted alphabetically. Search SHALL match abbreviations and meanings without regard to case or accents and combine with the initial-letter filter.
+
+#### Scenario: Categories occupy separate columns
+
+- **WHEN** the standard options are ordered General, Countries & areas, Languages in DHIS2
+- **THEN** the desktop page displays them left to right, with one category per column and one list per category
+- **AND** the groups stack in one column at 900px or less
+- **AND** the page omits the category jump buttons
+
+#### Scenario: A reader scrolls through a category
+
+- **WHEN** a reader scrolls within a category
+- **THEN** its heading stays at the top of the viewport until that category ends
+- **AND** a focused abbreviation link scrolls into view if the heading would cover it
 
 #### Scenario: Search narrows groups
 
 - **WHEN** a user searches for an abbreviation or meaning
-- **THEN** nonmatching entries, groups with no matching entries, and their category links are hidden
-- **AND** a clear-filters control is available while a search or letter filter is active
+- **THEN** nonmatching entries are hidden and all category headings stay visible in order
+- **AND** each category with no visible entries shows “No matches”
 
 #### Scenario: Language abbreviations are scanned together
 
-- **WHEN** a user opens the Language abbreviations section
-- **THEN** the language codes and names appear in a single grid with aligned names
-- **AND** the text size, row height and columns match the other abbreviation sections
+- **WHEN** the Languages group is displayed
+- **THEN** the language codes and names appear in a single list with aligned names
 
-#### Scenario: Category link is followed
+#### Scenario: A category or entry fragment is opened
 
-- **WHEN** a user follows a category link
-- **THEN** the browser navigates to the corresponding category section
-- **AND** an active search is preserved if that section is visible
-- **AND** filters are cleared if they hide the linked section
+- **WHEN** a user opens a category or entry fragment
+- **THEN** the browser navigates to the corresponding section or entry
+- **AND** an active search is preserved if the target is visible
+- **AND** filters are cleared if they hide the target
 
 ### Requirement: Reference pages remain usable without JavaScript
 
@@ -88,7 +98,7 @@ Entries and definitions SHALL be present in the generated HTML. Interactive filt
 
 ### Requirement: Reference pages follow the approved presentation
 
-The pages SHALL use the shared site layout and title banner, rounded search controls and buttons, and unshaded rows separated by lines. The search field SHALL sit on the bottom edge of the title banner, as on the Resources page. The standard entry grid on both pages SHALL use three columns above 900px, two columns from 601px to 900px, and one column at widths of 600px or less. The Language abbreviations section uses the same grid. Entries SHALL fill rows from left to right. Glossary titles, definitions, abbreviation category headings, abbreviation labels and meanings SHALL use the same compact text size as the filter buttons. Abbreviations SHALL be bold and blue and start on the same line as their meanings. Category headings SHALL be blue. A–Z buttons SHALL have equal dimensions, with a compact initial-letter selector on mobile. The abbreviation category buttons SHALL remain visible while scrolling. Both pages SHALL show an enlarged floating back-to-top button and label after scrolling. Pages SHALL not display introductory copy or entry totals and subtotals.
+The pages SHALL use the shared site layout and title banner, rounded search controls and buttons, and unshaded rows separated by lines. The search field SHALL sit on the bottom edge of the title banner, as on the Resources page. The Glossary entry grid SHALL use three columns above 900px, two columns from 601px to 900px, and one column at widths of 600px or less. Glossary entries SHALL fill rows from left to right. Glossary titles, definitions, abbreviation category headings, abbreviation labels and meanings SHALL use the same compact text size as the filter buttons. Abbreviations SHALL be bold and blue and start on the same line as their meanings. Category headings SHALL be blue. A–Z buttons SHALL have equal dimensions, with a compact initial-letter selector on mobile. Both pages SHALL show an enlarged floating back-to-top button and label after scrolling. Pages SHALL not display introductory copy or entry totals and subtotals.
 
 #### Scenario: Reference page renders
 
@@ -107,13 +117,27 @@ The pages SHALL use the shared site layout and title banner, rounded search cont
 - **THEN** the floating back-to-top button appears
 - **AND** following it returns the user to the top of the page
 
-### Requirement: Release serves reference PDFs
+### Requirement: Reference pages are discoverable
 
-The Astro and SPA header, mobile footer, and Methods page SHALL open the corresponding PDF in a new tab. Links SHALL use the configured DHIS2 file URL when available and the original PDF fallback otherwise.
+The glossary and abbreviations pages SHALL use their shared route-specific SEO configuration and appear in the production sitemap.
 
-#### Scenario: The release is built
+#### Scenario: Reference page is built
 
-- **WHEN** the Astro release is built
-- **THEN** the build omits the Glossary and Abbreviations HTML routes and Markdown companions
-- **AND** the sitemap omits both HTML routes
-- **AND** `llms.txt` lists the PDFs under Optional
+- **WHEN** either reference page is generated
+- **THEN** its title and description come from the shared SEO configuration
+- **AND** its public URL appears in the sitemap
+
+### Requirement: SPA reference links open the Astro pages
+
+The SPA header, mobile footer and Methods page SHALL link to the glossary and abbreviations pages at the configured application base path. Links SHALL navigate in the same tab and allow the destination page to record its own page view.
+
+#### Scenario: A reference link is followed from the SPA
+
+- **WHEN** a user selects Glossary or Abbreviations in the SPA
+- **THEN** the browser opens the corresponding Astro page under the configured base path
+- **AND** no additional SPA page view is recorded for the destination
+
+
+### Requirement: Reference controls and content align with Methods
+
+On both pages, the right content inset SHALL align with the About Us button in the full desktop navigation and with the visible hamburger icon whenever the hamburger menu is shown. Users SHALL reset the search by emptying the search input and reset the initial-letter filter by selecting All.

@@ -10,16 +10,10 @@ export type LlmsTxtPageEntry = Readonly<{
     description: string;
 }>;
 
-export type LlmsTxtExternalResource = Readonly<{
-    href: string;
-    label: string;
-}>;
-
 export type LlmsTxtInput = Readonly<{
     title: string;
     summary: string;
     pages: ReadonlyArray<LlmsTxtPageEntry>;
-    externalResources?: ReadonlyArray<LlmsTxtExternalResource>;
 }>;
 
 export type AreaMarkerFeature = Readonly<{
@@ -90,15 +84,7 @@ export function serializeAreaOverviewMarkdown(features: ReadonlyArray<AreaMarker
 
 export function serializeLlmsTxt(input: LlmsTxtInput): string {
     const pageLines = input.pages.map(page => `- [${page.title}](${page.href}): ${page.description}`);
-    const optionalLines = (input.externalResources ?? []).map(resource => `- [${resource.label}](${resource.href})`);
-
-    const sections = [
-        `# ${input.title}`,
-        `> ${input.summary.trim()}`,
-        "## Pages",
-        pageLines.join("\n"),
-        ...(optionalLines.length > 0 ? ["## Optional", optionalLines.join("\n")] : []),
-    ];
+    const sections = [`# ${input.title}`, `> ${input.summary.trim()}`, "## Pages", pageLines.join("\n")];
 
     return `${sections.join("\n\n")}\n`;
 }

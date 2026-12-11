@@ -23,15 +23,6 @@ describe("SPA reference navigation", () => {
             "Glossary",
             "Methods",
         ]);
-        expect(header.getByRole("link", { name: "Abbreviations" })).toHaveAttribute(
-            "href",
-            "https://cmyn.short.gy/abbreviations"
-        );
-        expect(header.getByRole("link", { name: "Glossary" })).toHaveAttribute(
-            "href",
-            "https://cmyn.short.gy/glossary"
-        );
-        expect(header.getByRole("link", { name: "Glossary" })).toHaveAttribute("target", "_blank");
         fireEvent.click(header.getByRole("link", { name: "Methods" }));
         expect(history.location.pathname).toBe("/methods");
     });

@@ -11,22 +11,32 @@ export function initReferencePage(kind: PageKind): void {
     const query = root?.querySelector<HTMLInputElement>("#reference-query");
     if (!root || !query) return;
 
-    root.querySelectorAll<HTMLElement>(".reference-controls, .reference-alphabet, .reference-actions").forEach(
+    root.querySelectorAll<HTMLElement>(".reference-controls, .reference-alphabet, [data-expand]").forEach(
         element => {
             element.hidden = false;
         }
     );
-    const sectionNav = root.querySelector<HTMLElement>(".reference-group-nav");
-    if (sectionNav) {
-        const updateSectionNavHeight = () => {
-            root.style.setProperty("--reference-section-nav-height", `${sectionNav.offsetHeight}px`);
-        };
-        updateSectionNavHeight();
-        new ResizeObserver(updateSectionNavHeight).observe(sectionNav);
-    }
     const clearFilters = setupFilters(root, query);
     setupDefinitions(root);
     setupFragmentNavigation(root, clearFilters);
+    if (kind === "abbreviations") setupAbbreviationFocus(root);
+}
+
+function setupAbbreviationFocus(root: HTMLElement): void {
+    root.addEventListener("focusin", event => {
+        const link = event.target;
+        if (!(link instanceof HTMLAnchorElement) || !link.closest("[data-entry]")) return;
+
+        const heading = link.closest("[data-group]")?.querySelector("h2");
+        if (!heading) return;
+
+        const headingBounds = heading.getBoundingClientRect();
+        const linkBounds = link.getBoundingClientRect();
+        const focusGap = 8;
+        if (linkBounds.top < headingBounds.bottom + focusGap && linkBounds.bottom > headingBounds.top) {
+            window.scrollBy(0, linkBounds.top - headingBounds.bottom - focusGap);
+        }
+    });
 }
 
 function setupFilters(root: HTMLElement, query: HTMLInputElement): () => void {
@@ -34,28 +44,28 @@ function setupFilters(root: HTMLElement, query: HTMLInputElement): () => void {
     const groups = [...root.querySelectorAll<HTMLElement>("[data-group]")];
     const letters = [...root.querySelectorAll<HTMLButtonElement>("[data-letter]")];
     const letterSelect = root.querySelector<HTMLSelectElement>("[data-letter-select]");
-    const groupLinks = [...root.querySelectorAll<HTMLAnchorElement>("[data-group-link]")];
     const empty = root.querySelector<HTMLElement>("[data-empty]");
-    const reset = root.querySelector<HTMLButtonElement>("[data-reset]");
+    const filterStatus = root.querySelector<HTMLElement>("[data-filter-status]");
     let letter = "All";
 
     const filter = () => {
         const search = normalize(query.value.trim());
-        if (reset) reset.hidden = !query.value && letter === "All";
         entries.forEach(entry => {
             entry.hidden =
                 !normalize(entry.dataset.search ?? "").includes(search) ||
                 (letter !== "All" && entry.dataset.initial !== letter);
         });
         groups.forEach(group => {
-            group.hidden = !group.querySelector("[data-entry]:not([hidden])");
-        });
-        groupLinks.forEach(link => {
-            const group = groups.find(item => `#${item.id}` === link.getAttribute("href"));
-            link.hidden = group?.hidden ?? false;
+            const groupEmpty = group.querySelector<HTMLElement>("[data-group-empty]");
+            if (groupEmpty) groupEmpty.hidden = Boolean(group.querySelector("[data-entry]:not([hidden])"));
         });
         if (letterSelect) letterSelect.value = letter;
-        if (empty) empty.hidden = entries.length === 0 || entries.some(entry => !entry.hidden);
+        const noMatches = entries.length > 0 && entries.every(entry => entry.hidden);
+        if (empty) empty.hidden = !noMatches;
+        if (filterStatus) {
+            const message = noMatches ? "No abbreviations found." : "";
+            if (filterStatus.textContent !== message) filterStatus.textContent = message;
+        }
         letters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.letter === letter)));
     };
     const clearFilters = () => {
@@ -72,10 +82,6 @@ function setupFilters(root: HTMLElement, query: HTMLInputElement): () => void {
     query.addEventListener("input", filter);
     letters.forEach(button => button.addEventListener("click", () => selectLetter(button.dataset.letter ?? "All")));
     letterSelect?.addEventListener("change", () => selectLetter(letterSelect.value));
-    reset?.addEventListener("click", () => {
-        clearFilters();
-        query.focus();
-    });
     filter();
     return clearFilters;
 }
@@ -84,11 +90,7 @@ function setupDefinitions(root: HTMLElement): void {
     const expand = root.querySelector<HTMLButtonElement>("[data-expand]");
     const details = [...root.querySelectorAll<HTMLDetailsElement>("[data-entry] details")];
     const updateExpandLabel = () => {
-        if (expand)
-            expand.textContent =
-                details.length > 0 && details.every(item => item.open)
-                    ? "Collapse definitions"
-                    : "Expand all definitions";
+        if (expand) expand.textContent = details.every(item => item.open) ? "Collapse" : "Expand";
     };
     details.forEach(item => {
         const title = item.closest("[data-entry]")?.querySelector<HTMLButtonElement>("[data-definition-toggle]");

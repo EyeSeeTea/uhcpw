@@ -15,7 +15,7 @@ const previewLength = 150;
 const entries = buildGlossaryEntries(data).map(entry => ({
     ...entry,
     preview: entry.definition.length > previewLength
-        ? entry.definition.slice(0, previewLength + 1).replace(/\s+\S*$/, "").slice(0, previewLength).trimEnd() + "…"
+        ? entry.definition.slice(0, previewLength + 1).replace(/\s+\S*$/, "").slice(0, previewLength).trimEnd()
         : undefined,
 }));
 ---
@@ -27,10 +27,7 @@ const entries = buildGlossaryEntries(data).map(entry => ({
         <div class="reference-content">
             <div class="reference-filter-bar">
                 <ReferenceAlphabet initials={entries.map(entry => entry.initial)} />
-                <div class="reference-actions" hidden>
-                    <button type="button" class="reference-button" data-reset hidden>Clear filters</button>
-                    {entries.some(entry => entry.preview) && <button type="button" class="reference-link" data-expand>Expand all definitions</button>}
-                </div>
+                {entries.some(entry => entry.preview) && <button type="button" class="reference-link" data-expand hidden>Expand</button>}
             </div>
             <div class="reference-entries">
                 {entries.map(entry => (
@@ -44,8 +41,17 @@ const entries = buildGlossaryEntries(data).map(entry => ({
                                 </h2>
                                 <details id={`definition-${entry.id}`}>
                                     <summary>
-                                        <span class="definition-preview">{entry.preview}</span>
                                         <span class="definition-full">{entry.definition}</span>
+                                        <span class="definition-preview">{entry.preview}</span><span class="definition-indicator">
+                                            <span class="definition-ellipsis">…</span><svg
+                                                class="definition-chevron"
+                                                aria-hidden="true"
+                                                viewBox="0 0 24 24"
+                                                focusable="false"
+                                            >
+                                                <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+                                            </svg>
+                                        </span>
                                     </summary>
                                 </details>
                             </>

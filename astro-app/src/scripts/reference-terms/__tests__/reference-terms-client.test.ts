@@ -6,9 +6,9 @@ describe("reference pages", () => {
     beforeEach(() => {
         window.history.replaceState({}, "", "/");
         document.body.innerHTML = `<div data-reference-page="glossary">
-            <div class="reference-controls" hidden><input id="reference-query"><button data-reset hidden>Clear filters</button></div>
+            <div class="reference-controls" hidden><input id="reference-query"></div>
             <nav class="reference-alphabet" hidden><select data-letter-select><option value="All">All</option><option value="C">C</option></select><button data-letter="All">All</button><button data-letter="C">C</button></nav>
-            <div class="reference-actions" hidden><button data-expand>Expand all definitions</button></div>
+            <button data-expand hidden>Expand</button>
             <article data-entry data-search="Café Definition" data-initial="C" id="cafe"><h2><button type="button" data-definition-toggle aria-expanded="false" disabled>Café</button></h2><details><summary>Café Definition preview…</summary>Definition</details></article>
             <article data-entry data-search="Access Care" data-initial="A">Access<details><summary>Access Care preview…</summary>Care</details></article>
             <p data-empty hidden>Nothing found</p></div>`;
@@ -18,33 +18,31 @@ describe("reference pages", () => {
         initReferencePage("glossary");
         const input = document.querySelector<HTMLInputElement>("input")!;
         const entries = [...document.querySelectorAll<HTMLElement>("[data-entry]")];
-        const reset = document.querySelector<HTMLButtonElement>("[data-reset]")!;
-        expect(reset.hidden).toBe(true);
         input.value = "cafe";
         input.dispatchEvent(new Event("input"));
         expect(entries.map(entry => entry.hidden)).toEqual([false, true]);
-        expect(reset.hidden).toBe(false);
         document.querySelector<HTMLButtonElement>('[data-letter="C"]')!.click();
         input.value = "care";
         input.dispatchEvent(new Event("input"));
         expect(document.querySelector<HTMLElement>("[data-empty]")!.hidden).toBe(false);
-        reset.click();
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+        screen.getByRole("button", { name: "All" }).click();
         expect(entries.map(entry => entry.hidden)).toEqual([false, false]);
-        expect(reset.hidden).toBe(true);
         const select = document.querySelector<HTMLSelectElement>("[data-letter-select]")!;
         select.value = "C";
         select.dispatchEvent(new Event("change"));
         expect(entries.map(entry => entry.hidden)).toEqual([false, true]);
-        expect(reset.hidden).toBe(false);
-        reset.click();
-        const expand = document.querySelector<HTMLButtonElement>("[data-expand]")!;
+        select.value = "All";
+        select.dispatchEvent(new Event("change"));
+        const expand = screen.getByRole("button", { name: "Expand" });
         expect([...document.querySelectorAll<HTMLDetailsElement>("details")].every(item => !item.open)).toBe(true);
         expand.click();
         expect([...document.querySelectorAll<HTMLDetailsElement>("details")].every(item => item.open)).toBe(true);
-        expect(expand.textContent).toBe("Collapse definitions");
+        expect(expand.textContent).toBe("Collapse");
         expand.click();
         expect([...document.querySelectorAll<HTMLDetailsElement>("details")].every(item => !item.open)).toBe(true);
-        expect(expand.textContent).toBe("Expand all definitions");
+        expect(expand.textContent).toBe("Expand");
 
         const title = within(screen.getByRole("heading", { name: "Café" })).getByRole("button", { name: "Café" });
         title.click();
@@ -62,63 +60,80 @@ describe("reference pages", () => {
         expect(scroll).toHaveBeenCalled();
     });
 
-    it("filters abbreviation groups by search and initial and clears both filters", () => {
-        document.body.innerHTML = `<div data-reference-page="abbreviations"><div class="reference-controls" hidden><input id="reference-query"><button data-reset>Clear</button></div>
+    it("keeps abbreviation categories visible when search or initial filters hide their entries", () => {
+        document.body.innerHTML = `<div data-reference-page="abbreviations"><div class="reference-controls" hidden><input id="reference-query"></div>
             <nav class="reference-alphabet" hidden><button data-letter="All">All</button><button data-letter="F">F</button><button data-letter="W">W</button></nav>
-            <a data-group-link href="#general">General</a><a data-group-link href="#language">Language</a>
-            <section data-group id="general"><div data-entry data-initial="W" data-search="WHO World Health Organization">WHO World Health Organization</div></section>
-            <section data-group id="language"><div data-entry data-initial="F" data-search="FR French">FR French</div></section><p data-empty hidden>No results</p></div>`;
+            <section data-group id="general"><p data-group-empty hidden>No matches</p><div data-entry data-initial="W" data-search="WHO World Health Organization">WHO World Health Organization</div></section>
+            <section data-group id="language"><p data-group-empty hidden>No matches</p><div data-entry data-initial="F" data-search="FR French">FR French</div></section><p data-filter-status role="status"></p></div>`;
         initReferencePage("abbreviations");
         const input = document.querySelector<HTMLInputElement>("input")!;
-        const reset = document.querySelector<HTMLButtonElement>("[data-reset]")!;
-        expect(reset.hidden).toBe(true);
         input.value = "french";
         input.dispatchEvent(new Event("input"));
-        expect(reset.hidden).toBe(false);
-        expect([...document.querySelectorAll<HTMLElement>("[data-group-link]")].map(link => link.hidden)).toEqual([
-            true,
-            false,
-        ]);
-        expect([...document.querySelectorAll<HTMLElement>("[data-group]")].map(group => group.hidden)).toEqual([
-            true,
-            false,
-        ]);
+        const groups = [...document.querySelectorAll<HTMLElement>("[data-group]")];
+        const emptyCategories = () => groups.map(group => !group.querySelector<HTMLElement>("[data-group-empty]")!.hidden);
+        expect(groups.map(group => group.hidden)).toEqual([false, false]);
+        expect(emptyCategories()).toEqual([true, false]);
         document.querySelector<HTMLButtonElement>('[data-letter="W"]')!.click();
-        expect(document.querySelector<HTMLElement>("[data-empty]")!.hidden).toBe(false);
+        expect(emptyCategories()).toEqual([true, true]);
+        expect(screen.getByRole("status").textContent).toBe("No abbreviations found.");
         document.querySelector<HTMLButtonElement>('[data-letter="F"]')!.click();
-        expect(document.querySelector<HTMLElement>("[data-empty]")!.hidden).toBe(true);
-        reset.click();
-        expect(reset.hidden).toBe(true);
-        expect([...document.querySelectorAll<HTMLElement>("[data-group-link]")].every(link => !link.hidden)).toBe(true);
-        expect([...document.querySelectorAll<HTMLElement>("[data-group]")].every(group => !group.hidden)).toBe(true);
+        expect(screen.getByRole("status").textContent).toBe("");
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+        screen.getByRole("button", { name: "All" }).click();
+        expect(emptyCategories()).toEqual([false, false]);
     });
 
-    it("keeps the search for a visible category and clears it for a hidden target", () => {
-        document.body.innerHTML = `<div data-reference-page="abbreviations"><div class="reference-controls" hidden><input id="reference-query"><button data-reset hidden>Clear</button></div>
-            <a href="#category-general">General</a><section data-group id="category-general"><div data-entry data-search="WHO World Health Organization">WHO</div></section>
-            <section data-group id="category-language"><div data-entry data-search="FR French">FR</div></section><p data-empty hidden>No results</p></div>`;
+    it("scrolls a focused abbreviation clear of its sticky heading only when needed", () => {
+        document.body.innerHTML = `<div data-reference-page="abbreviations"><input id="reference-query">
+            <section data-group><h2>General</h2><div data-entry><a href="#entry-who">WHO</a></div>
+            <div data-entry><a href="#entry-un">UN</a></div></section></div>`;
+        const heading = screen.getByRole("heading", { name: "General" });
+        const coveredLink = screen.getByRole("link", { name: "WHO" });
+        const visibleLink = screen.getByRole("link", { name: "UN" });
+        vi.spyOn(heading, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 300, 33));
+        vi.spyOn(coveredLink, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 8, 40, 14));
+        vi.spyOn(visibleLink, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 45, 30, 14));
+        const scroll = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+
+        try {
+            initReferencePage("abbreviations");
+            visibleLink.focus();
+            expect(scroll).not.toHaveBeenCalled();
+            coveredLink.focus();
+            expect(document.activeElement).toBe(coveredLink);
+            expect(scroll).toHaveBeenCalledWith(0, -33);
+        } finally {
+            scroll.mockRestore();
+        }
+    });
+
+    it("keeps the search for an empty category and clears it for a hidden entry", () => {
+        document.body.innerHTML = `<div data-reference-page="abbreviations"><div class="reference-controls" hidden><input id="reference-query"></div>
+            <section data-group id="category-general"><p data-group-empty hidden>No matches</p><div id="entry-who" data-entry data-search="WHO World Health Organization"><a href="#entry-who">WHO</a></div></section>
+            <section data-group id="category-language"><p data-group-empty hidden>No matches</p><div data-entry data-search="FR French">FR</div></section><p data-filter-status role="status"></p></div>`;
         const general = document.getElementById("category-general")!;
-        const language = document.getElementById("category-language")!;
+        const entry = document.getElementById("entry-who")!;
+        entry.scrollIntoView = vi.fn();
         general.scrollIntoView = vi.fn();
-        language.scrollIntoView = vi.fn();
         initReferencePage("abbreviations");
         const input = document.querySelector<HTMLInputElement>("input")!;
         input.value = "french";
         input.dispatchEvent(new Event("input"));
-        window.history.replaceState({}, "", "/#category-language");
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-        expect(input.value).toBe("french");
-        expect(general.hidden).toBe(true);
-        expect(language.scrollIntoView).toHaveBeenCalled();
         window.history.replaceState({}, "", "/#category-general");
         window.dispatchEvent(new HashChangeEvent("hashchange"));
-        expect(input.value).toBe("");
-        expect(general.hidden).toBe(false);
+        expect(input.value).toBe("french");
+        expect(entry.hidden).toBe(true);
         expect(general.scrollIntoView).toHaveBeenCalled();
+        window.history.replaceState({}, "", "/#entry-who");
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        expect(input.value).toBe("");
+        expect(entry.hidden).toBe(false);
+        expect(entry.scrollIntoView).toHaveBeenCalled();
         input.value = "french";
         input.dispatchEvent(new Event("input"));
-        document.querySelector<HTMLAnchorElement>('a[href="#category-general"]')!.click();
+        within(entry).getByText("WHO").click();
         expect(input.value).toBe("");
-        expect(general.hidden).toBe(false);
+        expect(entry.hidden).toBe(false);
     });
 });
