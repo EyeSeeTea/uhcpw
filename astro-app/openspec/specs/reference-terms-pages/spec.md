@@ -140,4 +140,4 @@ The SPA header, mobile footer and Methods page SHALL link to the glossary and ab
 
 ### Requirement: Reference controls and content align with Methods
 
-On both pages, the right content inset SHALL align with the About Us button in the full desktop navigation and with the visible hamburger icon whenever the hamburger menu is shown. Users SHALL reset the search by emptying the search input and reset the initial-letter filter by selecting All.
+On both pages, the right content inset SHALL align with the right edge of the About Us label in the full desktop navigation and with the visible hamburger icon whenever the hamburger menu is shown. Users SHALL reset the search by emptying the search input and reset the initial-letter filter by selecting All.

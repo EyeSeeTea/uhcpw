@@ -7,8 +7,8 @@
 
 @media (min-width: 1280px) {
     .reference-content {
-        /* About Us ends at the 64px toolbar inset plus its 16px link margin. */
-        padding-inline-end: 80px;
+        /* The About Us label ends after the 64px toolbar inset, 16px link margin and 8px link padding. */
+        padding-inline-end: 88px;
     }
 }
 

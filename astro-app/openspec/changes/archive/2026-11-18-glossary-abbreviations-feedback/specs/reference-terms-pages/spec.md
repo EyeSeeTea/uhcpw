@@ -64,7 +64,7 @@ The pages SHALL use the shared site layout and title banner, rounded search cont
 
 ### Requirement: Reference page controls reflect follow-up feedback
 
-Both pages SHALL align their right content inset with About Us in the full desktop header and with the visible hamburger icon whenever the hamburger menu is shown. Search and letter filters SHALL be reset through the search input and the All option. The glossary bulk control SHALL use “Expand” and “Collapse”, and collapsed previews SHALL end with an ellipsis followed by the blue Methods chevron. The full definition summary SHALL remain clickable.
+Both pages SHALL align their right content inset with the right edge of the About Us label in the full desktop header and with the visible hamburger icon whenever the hamburger menu is shown. Search and letter filters SHALL be reset through the search input and the All option. The glossary bulk control SHALL use “Expand” and “Collapse”, and collapsed previews SHALL end with an ellipsis followed by the blue Methods chevron. The full definition summary SHALL remain clickable.
 
 ### Requirement: Abbreviation categories occupy separate columns
 
