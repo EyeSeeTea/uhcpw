@@ -93,6 +93,7 @@
 
 .reference-link {
     margin-inline-start: auto;
+    padding-inline-end: 0;
     border: 0;
     background: none;
     color: var(--color-accent-primary-dark);
