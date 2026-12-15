@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { D2Api } from "@shared/types/d2-api";
+import { mainPagesProgram } from "@shared/data/repositories/common/getMainPagesContent";
 import { ReferenceTermsD2Repository } from "@shared/data/repositories/reference-terms/ReferenceTermsD2Repository";
 
 const options = [
@@ -10,7 +11,10 @@ const options = [
 function repository(events: ReturnType<typeof event>[], objects: Array<{ options: Array<{ code: string; displayName: string; sortOrder?: number }> }> = [{ options }]) {
     const api = new D2Api({ backend: "xhr" });
     const mock = api.getMockAdapter();
-    mock.onGet(/\/events/).reply(200, { events });
+    mock.onGet(/\/events/).reply(request => [
+        200,
+        { events: request.params.program === mainPagesProgram ? [event({})] : events },
+    ]);
     mock.onGet(/\/optionSets/).reply(200, { optionSets: objects });
     return { repository: new ReferenceTermsD2Repository(api), mock };
 }
@@ -38,7 +42,9 @@ describe("reference terms repository", () => {
             entries: [{ abbreviation: "WHO", meaning: "World Health Organization", category: "NEW" }],
         });
         expect(valid.mock.history.get.find(request => request.url?.includes("optionSets"))?.params).toEqual(expect.objectContaining({ filter: ["id:eq:pB7mQ3xL8dR"] }));
-        expect(valid.mock.history.get.find(request => request.url?.includes("events"))?.params).toEqual(expect.objectContaining({ program: "pA5gJ8mR3vD", skipPaging: true }));
+        expect(valid.mock.history.get.map(request => request.params)).toContainEqual(
+            expect.objectContaining({ program: "pA5gJ8mR3vD", skipPaging: true })
+        );
         const invalid = repository([event({ dB4fH8kN1pS: "WHO", dC7jL3nR5tV: "Meaning", dA6cE2gJ9mQ: "OTHER" })]);
         await expect(invalid.repository.getAbbreviations().toPromise()).rejects.toBe(
             "Invalid abbreviation event event1"

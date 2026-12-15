@@ -12,11 +12,6 @@ import "@/styles/reference-terms.css";
 
 const [{ entries, categories }, generalContent] = await Promise.all([getAbbreviationsPageData(), getGeneralContent()]);
 const groups = buildAbbreviationGroups({ entries, categories });
-const categoryHeadings = new Map([
-    ["GENERAL", "General"],
-    ["COUNTRIES_TERRITORIES_ENTITIES", "Countries & areas"],
-    ["LANGUAGE", "Languages"],
-]);
 ---
 <Layout stickyContent generalContent={generalContent} seo={getSeoConfigForAstroRoute(Astro.url.pathname)}>
     <div data-reference-page="abbreviations">
@@ -35,7 +30,7 @@ const categoryHeadings = new Map([
                         id={group.id}
                         data-group
                     >
-                        <h2>{categoryHeadings.get(group.code) ?? group.name}</h2>
+                        <h2>{group.heading ?? group.name}</h2>
                         <p class="abbreviation-group-empty" data-group-empty hidden>No matches</p>
                         <dl class="abbreviation-entries">
                             {group.entries.map(entry => (

@@ -54,8 +54,11 @@ export function serializeGlossaryMarkdown(entries: GlossaryEntries, title: strin
 
 export function serializeAbbreviationsMarkdown(data: Abbreviations, title: string): string {
     const sections = buildAbbreviationGroups(data).map(group => {
+        const heading = (group.heading ?? group.name)
+            .replace(/\s*[\r\n]+\s*/g, " ")
+            .replace(/[\\`*_[\]#<>&~]/g, "\\$&");
         const entries = group.entries.map(entry => `- **${entry.abbreviation}**: ${entry.meaning}`).join("\n");
-        return `## ${group.name}\n\n${entries}`;
+        return `## ${heading}\n\n${entries}`;
     });
     return `${[`# ${title}`, ...sections].join("\n\n")}\n`;
 }

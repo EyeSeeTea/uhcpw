@@ -8,7 +8,7 @@ Provide searchable glossary and abbreviation references from DHIS2 as static Ast
 
 ### Requirement: Fetch reference data at build time
 
-The Astro data module SHALL fetch glossary and abbreviation entries through the shared composition root and repository use cases at build time. The abbreviation repository SHALL fetch its category option set from DHIS2, retaining the option labels and sort order. The generated pages SHALL not require runtime DHIS2 requests.
+The Astro data module SHALL fetch glossary and abbreviation entries through the shared composition root and repository use cases at build time. The abbreviation repository SHALL fetch its category option set from DHIS2, retaining the option labels and sort order, and read the category title data elements from the DHIS2 Main Pages event. The generated pages SHALL not require runtime DHIS2 requests.
 
 #### Scenario: DHIS2 content is available
 
@@ -20,6 +20,11 @@ The Astro data module SHALL fetch glossary and abbreviation entries through the 
 
 - **WHEN** a reference fetch fails, a required entry field is empty, or an abbreviation category is absent from the option set
 - **THEN** the build fails instead of silently omitting the invalid entry
+
+#### Scenario: Main Pages content is unavailable
+
+- **WHEN** the Main Pages program is missing or returns no event
+- **THEN** the build fails
 
 ### Requirement: Glossary supports finding and reading definitions
 
@@ -44,11 +49,21 @@ The `/glossary` page SHALL display terms alphabetically, with short definitions 
 
 ### Requirement: Abbreviations are grouped by category
 
-The `/abbreviations` page SHALL use DHIS2 option codes for group membership and option sort order for group placement. The three standard options SHALL appear under the headings General, Countries & areas, and Languages. Additional options SHALL use their DHIS2 display names. Entries within each group SHALL be sorted alphabetically. Search SHALL match abbreviations and meanings without regard to case or accents and combine with the initial-letter filter.
+The `/abbreviations` page SHALL use DHIS2 option codes for group membership and option sort order for group placement. Each standard category SHALL use its configured title from the Main Pages event. If the title is missing or blank, or the category has no title data element, the heading SHALL use the option-set display name. Entries within each group SHALL be sorted alphabetically. Search SHALL match abbreviations and meanings without regard to case or accents and combine with the initial-letter filter.
+
+#### Scenario: A category title is configured
+
+- **WHEN** a category has a nonblank title on the Main Pages event
+- **THEN** its heading uses that title
+
+#### Scenario: A category title is not configured
+
+- **WHEN** a category has no title data element or the title value is absent or blank
+- **THEN** its heading uses the option-set display name
 
 #### Scenario: Categories occupy separate columns
 
-- **WHEN** the standard options are ordered General, Countries & areas, Languages in DHIS2
+- **WHEN** DHIS2 provides a sort order for the standard category options
 - **THEN** the desktop page displays them left to right, with one category per column and one list per category
 - **AND** the groups stack in one column at 900px or less
 - **AND** the page omits the category jump buttons
@@ -67,7 +82,7 @@ The `/abbreviations` page SHALL use DHIS2 option codes for group membership and 
 
 #### Scenario: Language abbreviations are scanned together
 
-- **WHEN** the Languages group is displayed
+- **WHEN** the category with the `LANGUAGE` option code is displayed
 - **THEN** the language codes and names appear in a single list with aligned names
 
 #### Scenario: A category or entry fragment is opened

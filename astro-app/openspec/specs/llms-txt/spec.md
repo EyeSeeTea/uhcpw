@@ -145,3 +145,9 @@ The build SHALL generate `/glossary.md` and `/abbreviations.md` using the same r
 - **WHEN** a reference Markdown companion is generated
 - **THEN** it contains a title and the same entries and definitions or meanings as its HTML page
 - **AND** `llms.txt` links to the companion using the configured base path
+
+#### Scenario: Abbreviations companion uses the HTML category titles
+
+- **WHEN** `/abbreviations.md` is generated
+- **THEN** each category uses the same title as the HTML page, including the option-set display name fallback
+- **AND** each title is rendered as a single heading with literal punctuation
