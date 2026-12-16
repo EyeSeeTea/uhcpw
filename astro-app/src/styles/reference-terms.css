@@ -258,7 +258,7 @@
     padding-block-end: 4px;
     background: var(--color-white);
     font-size: inherit;
-    color: var(--color-accent-primary-dark);
+    color: var(--color-black);
 }
 
 .abbreviation-group .reference-entry {
