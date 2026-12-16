@@ -39,9 +39,11 @@ export class GeneralContentD2Repository implements GeneralContentRepository {
             },
             glossary: {
                 expandLabel:
-                    mainPageContent.find(dv => dv.dataElement === mainPageDataElements.glossaryExpandLabel)?.value || "",
+                    mainPageContent.find(dv => dv.dataElement === mainPageDataElements.glossaryExpandLabel)?.value ||
+                    "",
                 collapseLabel:
-                    mainPageContent.find(dv => dv.dataElement === mainPageDataElements.glossaryCollapseLabel)?.value || "",
+                    mainPageContent.find(dv => dv.dataElement === mainPageDataElements.glossaryCollapseLabel)?.value ||
+                    "",
             },
             regionalPageMobilePopUp: {
                 disclaimer:
