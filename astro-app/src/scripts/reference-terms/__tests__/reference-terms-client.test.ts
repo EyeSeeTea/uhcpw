@@ -8,7 +8,7 @@ describe("reference pages", () => {
         document.body.innerHTML = `<div data-reference-page="glossary">
             <div class="reference-controls" hidden><input id="reference-query"></div>
             <nav class="reference-alphabet" hidden><select data-letter-select><option value="All">All</option><option value="C">C</option></select><button data-letter="All">All</button><button data-letter="C">C</button></nav>
-            <button data-expand data-expand-label="Show definitions" data-collapse-label="Hide definitions" hidden>Show definitions</button>
+            <button data-expand data-expand-label="Show definitions" data-collapse-label="Hide definitions" hidden><span data-expand-text>Show definitions</span></button>
             <article data-entry data-search="Café Definition" data-initial="C" id="cafe"><h2><button type="button" data-definition-toggle aria-expanded="false" disabled>Café</button></h2><details><summary>Café Definition preview…</summary>Definition</details></article>
             <article data-entry data-search="Access Care" data-initial="A">Access<details><summary>Access Care preview…</summary>Care</details></article>
             <p data-empty hidden>Nothing found</p></div>`;

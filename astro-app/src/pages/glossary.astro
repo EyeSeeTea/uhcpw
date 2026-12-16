@@ -28,12 +28,13 @@ const entries = buildGlossaryEntries(data).map(entry => ({
         </PageBanner>
         <div class="reference-content">
             <div class="reference-filter-bar">
-                <ReferenceAlphabet initials={entries.map(entry => entry.initial)} />
-                {entries.some(entry => entry.preview) && (
-                    <button type="button" class="reference-link" data-expand data-expand-label={expandLabel} data-collapse-label={collapseLabel} hidden>
-                        {expandLabel}
-                    </button>
-                )}
+                <ReferenceAlphabet initials={entries.map(entry => entry.initial)}>
+                    {entries.some(entry => entry.preview) && (
+                        <button type="button" class="reference-link" data-expand data-expand-label={expandLabel} data-collapse-label={collapseLabel} hidden>
+                            <span data-expand-text>{expandLabel}</span>
+                        </button>
+                    )}
+                </ReferenceAlphabet>
             </div>
             <div class="reference-entries">
                 {entries.map(entry => (

@@ -1,5 +1,6 @@
 .reference-content {
-    padding: 48px 64px 80px;
+    /* Start below the portion of the search bar that overlaps the content. */
+    padding: calc(var(--page-banner-search-offset) + var(--page-banner-padding-block)) 64px 80px;
     /* Align with the visible hamburger icon inside the 40px toolbar inset. */
     padding-inline-end: 52px;
     font-size: var(--font-size-sm);
@@ -25,22 +26,14 @@
 }
 
 .reference-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    margin-bottom: 16px;
-}
-
-[data-reference-page="abbreviations"] .reference-filter-bar {
-    margin-bottom: 4px;
+    margin-block-end: var(--page-banner-padding-block);
 }
 
 .reference-filter-bar .reference-alphabet {
     margin: 0;
 }
 
-.reference-alphabet button {
+.reference-alphabet [data-letter] {
     border: 1px solid var(--color-accent-primary);
     border-radius: 20px;
     padding: 6px 12px;
@@ -51,8 +44,9 @@
     cursor: pointer;
 }
 
-.reference-alphabet button {
+.reference-alphabet [data-letter] {
     display: grid;
+    flex: none;
     place-items: center;
     inline-size: 38px;
     block-size: 38px;
@@ -62,7 +56,7 @@
 
 /* Touch screens keep the hover style on the last place touched, so a button would look selected while scrolling */
 @media (hover: hover) {
-    .reference-alphabet button:enabled[aria-pressed="false"]:hover {
+    .reference-alphabet [data-letter]:enabled[aria-pressed="false"]:hover {
         background: var(--color-accent-primary-dark);
     }
 }
@@ -81,24 +75,45 @@
     font: inherit;
 }
 
-.reference-alphabet button[aria-pressed="true"] {
+.reference-alphabet [data-letter][aria-pressed="true"] {
     color: var(--color-accent-primary-dark);
     background: white;
 }
 
-.reference-alphabet button:disabled {
+.reference-alphabet [data-letter]:disabled {
     opacity: 0.4;
     cursor: default;
 }
 
 .reference-link {
+    display: grid;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     margin-inline-start: auto;
-    padding-inline-end: 0;
+    padding: 0;
     border: 0;
     background: none;
     color: var(--color-accent-primary-dark);
     font: inherit;
+    overflow-wrap: anywhere;
     cursor: pointer;
+}
+
+.reference-link > span,
+.reference-link::before,
+.reference-link::after {
+    grid-area: 1 / 1;
+}
+
+/* Both labels contribute to the button width so toggling keeps the letters in place. */
+.reference-link::before {
+    content: attr(data-expand-label);
+    visibility: hidden;
+}
+
+.reference-link::after {
+    content: attr(data-collapse-label);
+    visibility: hidden;
 }
 
 .reference-entries,
@@ -112,6 +127,22 @@
 .reference-entry {
     padding: 10px 0;
     border-bottom: 1px solid var(--color-grey-light);
+}
+
+.reference-entries > :nth-child(1 of .reference-entry:not([hidden])) {
+    padding-block-start: 0;
+}
+
+@media screen and (width > 600px) {
+    .reference-entries > :nth-child(2 of .reference-entry:not([hidden])) {
+        padding-block-start: 0;
+    }
+}
+
+@media screen and (width > 900px) {
+    .reference-entries > :nth-child(3 of .reference-entry:not([hidden])) {
+        padding-block-start: 0;
+    }
 }
 
 .reference-entry,
@@ -198,7 +229,6 @@
 .abbreviation-groups {
     align-items: start;
     row-gap: 24px;
-    margin-block-start: 24px;
 }
 
 .abbreviation-entries {
@@ -225,7 +255,7 @@
     inset-block-start: 0;
     z-index: 1;
     margin: 0;
-    padding-block: 8px 4px;
+    padding-block-end: 4px;
     background: var(--color-white);
     font-size: inherit;
     color: var(--color-accent-primary-dark);
@@ -298,7 +328,7 @@
         padding-inline-start: 24px;
     }
 
-    .reference-alphabet button {
+    .reference-alphabet [data-letter] {
         display: none;
     }
 

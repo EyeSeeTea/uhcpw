@@ -3,6 +3,9 @@
    ========================================================================== */
 
 :root {
+    --page-banner-padding-block: 24px;
+    --page-banner-search-offset: 30px;
+
     /* ── Brand gradients ─────────────────────────────────────────────────── */
     --gradient-primary: linear-gradient(90deg, rgba(10, 160, 244, 1) 0%, rgba(240, 247, 252, 1) 100%);
     --gradient-primary-2: linear-gradient(90deg, rgba(103, 163, 195, 1) 0%, rgba(9, 74, 148, 1) 100%);
@@ -78,6 +81,12 @@
     /* ── Layout ───────────────────────────────────────────────────────────── */
     --footer-top-bg: #0089d6;
     --footer-bottom-bg: #0360a6;
+}
+
+@media (max-width: 960px) {
+    :root {
+        --page-banner-padding-block: 48px;
+    }
 }
 
 /* ==========================================================================

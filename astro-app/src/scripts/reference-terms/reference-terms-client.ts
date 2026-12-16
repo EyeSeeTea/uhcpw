@@ -88,10 +88,11 @@ function setupFilters(root: HTMLElement, query: HTMLInputElement): () => void {
 
 function setupDefinitions(root: HTMLElement): void {
     const expand = root.querySelector<HTMLButtonElement>("[data-expand]");
+    const expandText = expand?.querySelector("[data-expand-text]");
     const details = [...root.querySelectorAll<HTMLDetailsElement>("[data-entry] details")];
     const updateExpandLabel = () => {
-        if (expand) {
-            expand.textContent = details.every(item => item.open)
+        if (expand && expandText) {
+            expandText.textContent = details.every(item => item.open)
                 ? expand.dataset.collapseLabel ?? "Collapse"
                 : expand.dataset.expandLabel ?? "Expand";
         }
