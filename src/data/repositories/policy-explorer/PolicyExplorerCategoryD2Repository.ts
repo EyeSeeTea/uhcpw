@@ -29,6 +29,9 @@ export const COMPARATIVE_POLICY_CHARTS_CATEGORY_GROUP_ID = "COMPARATIVE_POLICY_C
 // NOTICE: This is hardcoded because this is no longer a section in the dataset. The id is the one of the old section
 const MAIN_GAPS_IN_COVERAGE_CATEGORY_ID = "e6cfI6vWYEF";
 
+// NOTICE: This is hardcoded because this is not a section in the dataset. The id is the one of its setup program section
+const COVERAGE_POLICY_FOR_CHILDREN_CATEGORY_ID = "NxfgSxtiVwe";
+
 export const CATEGORY_BY_TYPE_OF_HEALTHCARE = {
     USER_CHARGES: "u800TAhsIBY",
     TYPES_OF_USER_CHARGES: "lHk8jtKonPh",
@@ -99,6 +102,16 @@ const PROGRAM_CODE_TO_DATA_ELEMENT_CODE = {
     UHCW_PE_MainGaps_A_PopCov_Name: "gaps_pop_cover_info",
     UHCW_PE_MainGaps_B_ServCov_Name: "gaps_service_cover",
     UHCW_PE_MainGaps_C_UserCharges_Name: "user_charges_main_gaps",
+    // Coverage policy for children shows the same data elements as the categories above
+    UHCW_PE_Children_A_BasisEntit_Name: "basis_entit_children",
+    UHCW_PE_Children_B_EntitContrib_Name: "entit_children_no_contrib",
+    UHCW_PE_Children_C_EntitRefug_Name: "entit_asylum_refu_children",
+    UHCW_PE_Children_D_CovHearing_Name: "coverage_hearing_aids_children",
+    UHCW_PE_Children_E_CovGlasses_Name: "coverage_glasses_children",
+    UHCW_PE_Children_F_CovDental_Name: "coverage_dental_tracers_children",
+    UHCW_PE_Children_G_CovPsycho_Name: "coverage_psychotherapy_children",
+    UHCW_PE_Children_H_TypesCare_Name: "user_charges_types_care_children",
+    UHCW_PE_Children_I_ProtMechTarget_Name: "protect_mech_target_children",
 };
 
 const DATASET_POPULATION_COVERAGE_CATEGORY = "uG2PbDfOc0w";
@@ -113,6 +126,20 @@ const PROGRAM_SERVICE_COVERAGE_CATEGORY = "j53ZTUutgtC";
 const PROGRAM_VOLUNTARY_HEALTH_INSURANCE_CATEGORY = "fqYkOLq51CG";
 const PROGRAM_GAPS_IN_COVERAGE_CATEGORY = "Ex9yvYNHvC4";
 const PROGRAM_USER_CHARGES_COPAYMENTS_CATEGORY = "R09wRQllQ4m";
+
+// Categories with no section in the dataset. They show data elements that belong to the sections of other categories
+const CATEGORIES_WITHOUT_DATASET_SECTION = [
+    {
+        id: MAIN_GAPS_IN_COVERAGE_CATEGORY_ID,
+        name: "Main gaps in coverage",
+        programSectionId: PROGRAM_GAPS_IN_COVERAGE_CATEGORY,
+    },
+    {
+        id: COVERAGE_POLICY_FOR_CHILDREN_CATEGORY_ID,
+        name: "Coverage policy for children",
+        programSectionId: COVERAGE_POLICY_FOR_CHILDREN_CATEGORY_ID,
+    },
+];
 
 const CATEGORY_DATASET_TO_PROGRAM = {
     [DATASET_POPULATION_COVERAGE_CATEGORY]: PROGRAM_POPULATION_COVERAGE_CATEGORY,
@@ -270,7 +297,7 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
         );
         const comparativePolicyChartsCategory = this.getComparativePolicyChartsCategories(infoNotes);
 
-        const mainGapsInCoverageCategory = this.getMainGapsInCoverageCategory(
+        const categoriesWithoutDataSetSection = this.getCategoriesWithoutDataSetSection(
             programSections,
             sectionsEvent,
             dataSetSections.flatMap(section => section.dataElements),
@@ -317,27 +344,35 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
                         },
                     ];
                 }),
-            ...(mainGapsInCoverageCategory ? [mainGapsInCoverageCategory] : []),
+            ...categoriesWithoutDataSetSection,
             changesInCoveragePolicyMergedCategory,
         ];
     }
 
-    private getMainGapsInCoverageCategory(
+    private getCategoriesWithoutDataSetSection(
         programSections: D2ProgramSection[],
         sectionsEvent: Maybe<D2Event>,
         dataSetDataElements: D2DataElement[],
         infoNotes: InfoNotes
-    ): Maybe<PolicyExplorerSelectableCategory> {
-        const programSection = programSections.find(({ id }) => id === PROGRAM_GAPS_IN_COVERAGE_CATEGORY);
-        if (!programSection) return undefined;
+    ): PolicyExplorerSelectableCategory[] {
+        return CATEGORIES_WITHOUT_DATASET_SECTION.flatMap(({ id, name, programSectionId }) => {
+            const programSection = programSections.find(section => section.id === programSectionId);
+            if (!programSection) return [];
 
-        return {
-            id: MAIN_GAPS_IN_COVERAGE_CATEGORY_ID,
-            name: "Main gaps in coverage",
-            subcategories: this.sortSubcategories(programSection.dataElements, sectionsEvent, dataSetDataElements),
-            description: infoNotes[MAIN_GAPS_IN_COVERAGE_CATEGORY_ID] || "",
-            type: "selectable",
-        };
+            return [
+                {
+                    id,
+                    name,
+                    subcategories: this.sortSubcategories(
+                        programSection.dataElements,
+                        sectionsEvent,
+                        dataSetDataElements
+                    ),
+                    description: infoNotes[id] || "",
+                    type: "selectable",
+                },
+            ];
+        });
     }
 
     private getChangesInCoveragePolicyMergedCategory(

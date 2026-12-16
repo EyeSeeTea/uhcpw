@@ -29,6 +29,53 @@ const dataSetWithoutMainGapsSection = {
     ],
 };
 
+const CHILDREN_CATEGORY_ID = "NxfgSxtiVwe";
+
+const dataSetWithChildrenDataElements = {
+    dataSets: [
+        {
+            sections: [
+                givenASection("uG2PbDfOc0w", "Population coverage", "lwG1bCTdC7d", "basis_entit_children"),
+                givenASection("W4CqlzcDPB1", "Service coverage", "NTvbfHOcpfs", "coverage_glasses_children"),
+            ],
+        },
+    ],
+};
+
+const childrenLabels = [
+    { id: "TxL2bz57i9m", code: "UHCW_PE_Children_Order", value: "E;A" },
+    {
+        id: "wtpH7SJ7Zdc",
+        code: "UHCW_PE_Children_A_BasisEntit_Name",
+        value: "Basis for entitlement for permanent resident children",
+    },
+    { id: "R8WXgMxejIv", code: "UHCW_PE_Children_E_CovGlasses_Name", value: "Coverage of glasses for children" },
+];
+
+const programWithChildrenSection = {
+    programs: policyExplorerProgram.programs.map(program => ({
+        ...program,
+        programStages: program.programStages.map(stage => ({
+            ...stage,
+            programStageSections: [
+                ...stage.programStageSections,
+                {
+                    id: CHILDREN_CATEGORY_ID,
+                    displayName: "Policy Explorer - Coverage policy for children",
+                    dataElements: childrenLabels.map(({ id, code }) => ({ id, code })),
+                },
+            ],
+        })),
+    })),
+};
+
+const eventWithChildrenLabels = {
+    events: policyExplorerEvent.events.map(event => ({
+        ...event,
+        dataValues: [...event.dataValues, ...childrenLabels.map(({ id, value }) => ({ dataElement: id, value }))],
+    })),
+};
+
 describe("Policy explorer category repository", () => {
     beforeAll(() => mockWebServer.start());
     afterEach(() => mockWebServer.resetHandlers());
@@ -60,7 +107,7 @@ describe("Policy explorer category repository", () => {
 
     describe("Main gaps in coverage, which has no section in the dataset", () => {
         it("should take the names from the setup program and the ids from the data elements of other sections", async () => {
-            givenADataSet(dataSetWithoutMainGapsSection);
+            givenADataSet({ dataSet: dataSetWithoutMainGapsSection });
 
             const response = await policyExplorerCategoryRepository.getAll().runAsync();
 
@@ -77,6 +124,39 @@ describe("Policy explorer category repository", () => {
                 description: "",
                 type: "selectable",
             });
+        });
+    });
+
+    describe("Coverage policy for children, which has no section in the dataset", () => {
+        it("should follow the order of the setup program and reuse the data elements of other sections", async () => {
+            givenADataSet({
+                dataSet: dataSetWithChildrenDataElements,
+                program: programWithChildrenSection,
+                event: eventWithChildrenLabels,
+            });
+
+            const response = await policyExplorerCategoryRepository.getAll().runAsync();
+
+            const category = response.data?.find(({ id }) => id === CHILDREN_CATEGORY_ID);
+
+            expect(category).toEqual({
+                id: CHILDREN_CATEGORY_ID,
+                name: "Coverage policy for children",
+                subcategories: [
+                    { id: "NTvbfHOcpfs", name: "Coverage of glasses for children" },
+                    { id: "lwG1bCTdC7d", name: "Basis for entitlement for permanent resident children" },
+                ],
+                description: "",
+                type: "selectable",
+            });
+        });
+
+        it("should not be in the categories when the setup program does not have its section", async () => {
+            givenADataSet();
+
+            const response = await policyExplorerCategoryRepository.getAll().runAsync();
+
+            expect(response.data?.map(({ id }) => id)).not.toContain(CHILDREN_CATEGORY_ID);
         });
     });
 });
@@ -101,13 +181,15 @@ function givenASection(id: string, displayName: string, dataElementId: string, d
     };
 }
 
-function givenADataSet(dataSetResponse: object = policyExplorerDataSet) {
+function givenADataSet(responses: { dataSet?: object; program?: object; event?: object } = {}) {
+    const { dataSet = policyExplorerDataSet, program = policyExplorerProgram, event = policyExplorerEvent } = responses;
+
     mockWebServer.addRequestHandlers([
         {
             method: "get",
             endpoint: `/api/dataSets`,
             httpStatusCode: 200,
-            response: dataSetResponse,
+            response: dataSet,
         },
     ]);
 
@@ -126,7 +208,7 @@ function givenADataSet(dataSetResponse: object = policyExplorerDataSet) {
             method: "get",
             endpoint: `/api/programs`,
             httpStatusCode: 200,
-            response: policyExplorerProgram,
+            response: program,
         },
     ]);
 
@@ -136,7 +218,7 @@ function givenADataSet(dataSetResponse: object = policyExplorerDataSet) {
             endpoint: `/api/events`,
             // endpoint: `/api/events?program=${policyExplorerProgram_ID}`,
             httpStatusCode: 200,
-            response: policyExplorerEvent,
+            response: event,
         },
     ]);
 
