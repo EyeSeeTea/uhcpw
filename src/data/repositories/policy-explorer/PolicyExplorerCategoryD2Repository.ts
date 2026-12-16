@@ -14,7 +14,6 @@ import { buildInfoBoxContent, getMainPagesContent, InfoBoxDataElements } from ".
 import { InmemoryCache } from "../../cache/InmemoryCache";
 import { getInfoNotes, InfoNotes } from "../../common/getInfoNotes";
 import _ from "lodash";
-import { DataElementSubstitutor } from "./builders/DataElementSubstitutor";
 import { TYPES_OF_HEALTH_CARE } from "./builders/TableBuilderByTypeOfHealthcare";
 import { USER_CHARGES_APPLY_TYPES_OF_HEALTH_CARE } from "./builders/TableBuilderCoveredHealthcareByType";
 import { Maybe } from "../../../types/utils";
@@ -26,6 +25,9 @@ const CHANGES_AREA_CATEGORY_OPTIONSET = "po0HzvS3s3w";
 
 // NOTICE: This is hardcoded because this is not a section in metadata
 export const COMPARATIVE_POLICY_CHARTS_CATEGORY_GROUP_ID = "COMPARATIVE_POLICY_CHARTS_CATEGORY_GROUP_ID";
+
+// NOTICE: This is hardcoded because this is no longer a section in the dataset. The id is the one of the old section
+const MAIN_GAPS_IN_COVERAGE_CATEGORY_ID = "e6cfI6vWYEF";
 
 export const CATEGORY_BY_TYPE_OF_HEALTHCARE = {
     USER_CHARGES: "u800TAhsIBY",
@@ -93,24 +95,15 @@ const PROGRAM_CODE_TO_DATA_ELEMENT_CODE = {
     UHCW_PE_VolHeaIns_H_EntitSell_Name: "entities_sell_vhi",
     UHCW_PE_VolHeaIns_I_EntitBuy_Name: "entities_buy_vhi",
     UHCW_PE_VolHeaIns_J_TaxIncent_Name: "tax_incentives_desincentives_vhi",
-    UHCW_PE_MainGaps_A_PopCov_Name: "population_entitlement_main_gaps",
-    UHCW_PE_MainGaps_B_ServCov_Name: "service_coverage_main_gaps",
-    UHCW_PE_MainGaps_C_UserCharges_Name: "user_charges_gaps",
-};
-
-const PROGRAM_DATA_ELEMENT_CODE_SUBSTITUTIONS = {
-    [PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_MainGaps_A_PopCov_Name]:
-        PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_PopCov_H_MainGaps_Name,
-    [PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_MainGaps_B_ServCov_Name]:
-        PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_ServCov_O_MainGaps_Name,
-    [PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_MainGaps_C_UserCharges_Name]:
-        PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_UserCharges_G_MainGaps_Name,
+    // Main gaps in coverage shows the same data elements as the categories above
+    UHCW_PE_MainGaps_A_PopCov_Name: "gaps_pop_cover_info",
+    UHCW_PE_MainGaps_B_ServCov_Name: "gaps_service_cover",
+    UHCW_PE_MainGaps_C_UserCharges_Name: "user_charges_main_gaps",
 };
 
 const DATASET_POPULATION_COVERAGE_CATEGORY = "uG2PbDfOc0w";
 const DATASET_SERVICE_COVERAGE_CATEGORY = "W4CqlzcDPB1";
 const DATASET_VOLUNTARY_HEALTH_INSURANCE_CATEGORY = "uImM4yTeeV3";
-const DATASET_GAPS_IN_COVERAGE_CATEGORY = "e6cfI6vWYEF";
 const DATASET_USER_CHARGES_COPAYMENTS_CATEGORY = "mCMVwmnGWJF";
 export const DATASET_ENTITLEMENTS_FOR_UNDOCUMENTED_CATEGORY = "Nx6S3aQkvWe";
 
@@ -125,7 +118,6 @@ const CATEGORY_DATASET_TO_PROGRAM = {
     [DATASET_POPULATION_COVERAGE_CATEGORY]: PROGRAM_POPULATION_COVERAGE_CATEGORY,
     [DATASET_SERVICE_COVERAGE_CATEGORY]: PROGRAM_SERVICE_COVERAGE_CATEGORY,
     [DATASET_VOLUNTARY_HEALTH_INSURANCE_CATEGORY]: PROGRAM_VOLUNTARY_HEALTH_INSURANCE_CATEGORY,
-    [DATASET_GAPS_IN_COVERAGE_CATEGORY]: PROGRAM_GAPS_IN_COVERAGE_CATEGORY,
     [DATASET_USER_CHARGES_COPAYMENTS_CATEGORY]: PROGRAM_USER_CHARGES_COPAYMENTS_CATEGORY,
 };
 
@@ -133,7 +125,6 @@ const sectionsList = [
     DATASET_POPULATION_COVERAGE_CATEGORY,
     DATASET_SERVICE_COVERAGE_CATEGORY,
     DATASET_USER_CHARGES_COPAYMENTS_CATEGORY,
-    DATASET_GAPS_IN_COVERAGE_CATEGORY,
     DATASET_VOLUNTARY_HEALTH_INSURANCE_CATEGORY,
     CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES,
     // CATEGORY_BY_TYPE_OF_HEALTHCARE.TYPES_OF_USER_CHARGES,
@@ -215,7 +206,7 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
     private sortSubcategories(
         sectionDataElements: { id: string; code: string }[],
         sectionsEvent: D2Event | undefined,
-        dataSetSections: { id: string; code: string }[]
+        dataSetDataElements: { id: string; code: string }[]
     ): PolicyExplorerSubcategory[] {
         const subcategories = _(sectionsEvent?.dataValues)
             .map(subcategory => {
@@ -245,7 +236,7 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
                 return Number.MAX_SAFE_INTEGER; // Place objects without a match at the end
             })
             .map(subcategory => {
-                const id = _.find(dataSetSections, {
+                const id = _.find(dataSetDataElements, {
                     code: PROGRAM_CODE_TO_DATA_ELEMENT_CODE[subcategory.code as DataElementCode],
                 })?.id;
 
@@ -279,7 +270,12 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
         );
         const comparativePolicyChartsCategory = this.getComparativePolicyChartsCategories(infoNotes);
 
-        const deSubstitutor = new DataElementSubstitutor(dataSetSections, PROGRAM_DATA_ELEMENT_CODE_SUBSTITUTIONS);
+        const mainGapsInCoverageCategory = this.getMainGapsInCoverageCategory(
+            programSections,
+            sectionsEvent,
+            dataSetSections.flatMap(section => section.dataElements),
+            infoNotes
+        );
 
         return [
             comparativePolicyChartsCategory,
@@ -299,8 +295,6 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
                             id: CATEGORY_DATASET_TO_PROGRAM[section.id as keyof typeof CATEGORY_DATASET_TO_PROGRAM],
                         }) || sectionFallback;
 
-                    const subDataElements = deSubstitutor.substituteSource(section.dataElements);
-
                     if (section.id === CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES) {
                         return [
                             {
@@ -317,14 +311,33 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
                         {
                             id: section.id,
                             name: displayName.replace("Policy Explorer - ", ""),
-                            subcategories: this.sortSubcategories(dataElements, sectionsEvent, subDataElements),
+                            subcategories: this.sortSubcategories(dataElements, sectionsEvent, section.dataElements),
                             description: notes,
                             type: "selectable",
                         },
                     ];
                 }),
+            ...(mainGapsInCoverageCategory ? [mainGapsInCoverageCategory] : []),
             changesInCoveragePolicyMergedCategory,
         ];
+    }
+
+    private getMainGapsInCoverageCategory(
+        programSections: D2ProgramSection[],
+        sectionsEvent: Maybe<D2Event>,
+        dataSetDataElements: D2DataElement[],
+        infoNotes: InfoNotes
+    ): Maybe<PolicyExplorerSelectableCategory> {
+        const programSection = programSections.find(({ id }) => id === PROGRAM_GAPS_IN_COVERAGE_CATEGORY);
+        if (!programSection) return undefined;
+
+        return {
+            id: MAIN_GAPS_IN_COVERAGE_CATEGORY_ID,
+            name: "Main gaps in coverage",
+            subcategories: this.sortSubcategories(programSection.dataElements, sectionsEvent, dataSetDataElements),
+            description: infoNotes[MAIN_GAPS_IN_COVERAGE_CATEGORY_ID] || "",
+            type: "selectable",
+        };
     }
 
     private getChangesInCoveragePolicyMergedCategory(
@@ -461,6 +474,10 @@ type D2DataSet = MetadataPick<{
 type D2Program = MetadataPick<{
     programs: { fields: typeof programFields };
 }>["programs"][number];
+
+type D2DataElement = D2DataSet["sections"][number]["dataElements"][number];
+
+type D2ProgramSection = D2Program["programStages"][number]["programStageSections"][number];
 
 export interface D2Event {
     event: string;
