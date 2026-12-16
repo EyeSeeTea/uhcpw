@@ -156,7 +156,7 @@ describe("Given CategorySelector component", () => {
             await selectCategoryByName(firstCategoryName);
             await selectCategoryByName(secondCategoryName);
 
-            userEvent.keyboard("{Escape}");
+            await userEvent.keyboard("{Escape}");
 
             await verifyChip(firstCategoryName);
             await verifyChip(secondCategoryName);
@@ -164,10 +164,10 @@ describe("Given CategorySelector component", () => {
         it("Then should show the short name of a category inside its group and the full name in the chip", async () => {
             renderComponent([userChargesByTypeOfCareGroup]);
             await focusComponent();
-            userEvent.click(screen.getByText(userChargesByTypeOfCareGroup.text));
+            await userEvent.click(screen.getByText(userChargesByTypeOfCareGroup.text));
 
             await selectCategoryByName("Children");
-            userEvent.keyboard("{Escape}");
+            await userEvent.keyboard("{Escape}");
 
             await verifyChip("User charges by type of care: Children");
         });
@@ -224,7 +224,7 @@ async function verifyChip(name: string) {
 
 async function search(name: string) {
     const searchBox = await screen.findByRole("searchbox");
-    userEvent.type(searchBox, name);
+    await userEvent.type(searchBox, name);
 }
 
 async function selectCategoryByName(name: string) {
