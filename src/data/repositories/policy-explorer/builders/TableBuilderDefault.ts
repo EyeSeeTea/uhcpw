@@ -5,32 +5,24 @@ import {
     PolicyExplorerCellHeader,
     PolicyExplorerCellType,
 } from "../../../../domain/entities/policy-explorer/PolicyExplorer";
-import { COUNTRY_HEADER_NAME, D2DataSet, EMPTY_DATA, PERIOD_HEADER_NAME } from "../PolicyExplorerD2Repository";
-import { CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID } from "../PolicyExplorerCategoryD2Repository";
-import { PolicyExplorerSelectableCategory } from "../../../../domain/entities/policy-explorer/PolicyExplorerCategory";
+import { COUNTRY_HEADER_NAME, EMPTY_DATA, PERIOD_HEADER_NAME } from "../PolicyExplorerD2Repository";
+import {
+    PolicyExplorerSelectableCategory,
+    PolicyExplorerSubcategory,
+} from "../../../../domain/entities/policy-explorer/PolicyExplorerCategory";
 
 export class TableBuilderDefault implements TableBuilder {
     buildColumns(params: {
         policyExplorerCategoryId: string;
         policyExplorerSubcategoriesIds: string[];
         programCategories?: PolicyExplorerSelectableCategory[];
-        dataSet?: D2DataSet;
     }): PolicyExplorerCellHeader[] {
-        const { policyExplorerCategoryId, policyExplorerSubcategoriesIds, programCategories, dataSet } = params;
-
-        const programSubcategories = this.getSectionsByCategoryId({
-            policyExplorerCategoryId,
-            policyExplorerSubcategoriesIds,
-            dataSet,
-            programCategories,
-        });
-
         return [
             { type: PolicyExplorerCellType.HEADER, value: COUNTRY_HEADER_NAME },
             { type: PolicyExplorerCellType.HEADER, value: PERIOD_HEADER_NAME },
-            ...programSubcategories.map<PolicyExplorerCellHeader>(de => ({
+            ...this.getSelectedSubcategories(params).map<PolicyExplorerCellHeader>(subcategory => ({
                 type: PolicyExplorerCellType.HEADER,
-                value: "name" in de ? de.name : de.description || de.formName,
+                value: subcategory.name,
             })),
         ];
     }
@@ -43,24 +35,9 @@ export class TableBuilderDefault implements TableBuilder {
         orgUnitName: string;
         period?: string;
         references: string;
-        dataSet?: D2DataSet;
+        programCategories?: PolicyExplorerSelectableCategory[];
     }): PolicyExplorerCell[][] {
-        const {
-            policyExplorerCategoryId,
-            policyExplorerSubcategoriesIds,
-            dataSet,
-            dataValuesByGroup,
-            orgUnitName,
-            period,
-            references,
-            currentRowsInTable,
-        } = params;
-
-        const dataElementsSection = this.getDataElementsSection(
-            policyExplorerCategoryId,
-            policyExplorerSubcategoriesIds,
-            dataSet
-        );
+        const { dataValuesByGroup, orgUnitName, period, references, currentRowsInTable } = params;
 
         const commonCellsInRow = [
             { type: PolicyExplorerCellType.DATA, value: orgUnitName },
@@ -70,8 +47,8 @@ export class TableBuilderDefault implements TableBuilder {
             },
         ];
 
-        const restCellsInRow = dataElementsSection.map(de => {
-            const dataValue = dataValuesByGroup.find(dv => dv.dataElement === de.id);
+        const restCellsInRow = this.getSelectedSubcategories(params).map(subcategory => {
+            const dataValue = dataValuesByGroup.find(dv => dv.dataElement === subcategory.id);
             return {
                 type: PolicyExplorerCellType.DATA,
                 value: dataValue?.value || EMPTY_DATA,
@@ -85,53 +62,18 @@ export class TableBuilderDefault implements TableBuilder {
         return isAllRowEmpty ? currentRowsInTable : [...currentRowsInTable, row];
     }
 
-    private getDataElementsSection(
-        policyExplorerCategoryId: string,
-        policyExplorerSubcategoriesIds: string[],
-        dataSet?: D2DataSet
-    ) {
-        return (
-            dataSet?.sections
-                .find(section => section.id === policyExplorerCategoryId)
-                ?.dataElements.filter(
-                    de =>
-                        (de.valueType === "LONG_TEXT" || de.valueType === "TEXT") &&
-                        policyExplorerSubcategoriesIds.includes(de.id)
-                ) || []
-        );
-    }
-
-    private getProgramDataElementsSection(
-        policyExplorerCategoryId: string,
-        policyExplorerSubcategoriesIds: string[],
-        programCategories?: PolicyExplorerSelectableCategory[]
-    ) {
-        return (
-            programCategories
-                ?.find(section => section.id === policyExplorerCategoryId)
-                ?.subcategories.filter(subcategory => policyExplorerSubcategoriesIds.includes(subcategory.id)) || []
-        );
-    }
-
-    private getSectionsByCategoryId({
-        policyExplorerCategoryId,
-        policyExplorerSubcategoriesIds,
-        dataSet,
-        programCategories,
-    }: {
+    // Columns and rows both use this list, so each value is always under its own header
+    private getSelectedSubcategories(params: {
         policyExplorerCategoryId: string;
         policyExplorerSubcategoriesIds: string[];
-        dataSet?: D2DataSet;
         programCategories?: PolicyExplorerSelectableCategory[];
-    }): Array<{ name: string } | { description?: string; formName: string }> {
-        if (policyExplorerCategoryId === CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID) {
-            return this.getDataElementsSection(policyExplorerCategoryId, policyExplorerSubcategoriesIds, dataSet);
-        } else {
-            return this.getProgramDataElementsSection(
-                policyExplorerCategoryId,
-                policyExplorerSubcategoriesIds,
-                programCategories
-            );
-        }
+    }): PolicyExplorerSubcategory[] {
+        const { policyExplorerCategoryId, policyExplorerSubcategoriesIds, programCategories } = params;
+
+        return (
+            programCategories
+                ?.find(category => category.id === policyExplorerCategoryId)
+                ?.subcategories.filter(subcategory => policyExplorerSubcategoriesIds.includes(subcategory.id)) || []
+        );
     }
 }

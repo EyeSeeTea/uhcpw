@@ -31,7 +31,7 @@ export interface TableBuilder {
         orgUnitName: string;
         period?: string;
         references: string;
-        dataSet?: D2DataSet;
+        programCategories?: PolicyExplorerSelectableCategory[];
         sortByMonth?: boolean;
     }): PolicyExplorerCell[][];
 }

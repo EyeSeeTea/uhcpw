@@ -24,7 +24,6 @@ import {
     CATEGORY_BY_TYPE_OF_HEALTHCARE,
     CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID,
     DATASET_ENTITLEMENTS_FOR_UNDOCUMENTED_CATEGORY,
-    PROGRAM_DATA_ELEMENT_CODE_SUBSTITUTIONS,
 } from "./PolicyExplorerCategoryD2Repository";
 import { TableBuilderByTypeOfHealthcare } from "./builders/TableBuilderByTypeOfHealthcare";
 import { Id } from "../../../domain/entities/Ref";
@@ -32,7 +31,6 @@ import { Country } from "../../../domain/entities/Country";
 import { FEDERACIJA_BOSNE_I_HERCEGOVINE, REPUBLICA_SERPSKA } from "../countries/CountryD2Repository";
 import { PolicyExplorerSelectableCategory } from "../../../domain/entities/policy-explorer/PolicyExplorerCategory";
 import { generate } from "../../../domain/usecases/utils/generateYears";
-import { DataElementSubstitutor } from "./builders/DataElementSubstitutor";
 import { TableBuilderCoveredHealthcareByType } from "./builders/TableBuilderCoveredHealthcareByType";
 import { getTableSorter } from "./sorters/TableSorter";
 import { getTableLegends, getTabType, mapCellToExportedValue } from "./utils";
@@ -411,20 +409,6 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
             lastAvailableYearByCountry,
         } = params;
 
-        const deSubstitutor = dataSet
-            ? new DataElementSubstitutor(dataSet.sections, PROGRAM_DATA_ELEMENT_CODE_SUBSTITUTIONS)
-            : undefined;
-        const substitutedDataSet =
-            deSubstitutor && dataSet
-                ? {
-                      ...dataSet,
-                      sections: dataSet.sections.map(section => ({
-                          ...section,
-                          dataElements: deSubstitutor.substituteSource(section.dataElements),
-                      })),
-                  }
-                : dataSet;
-
         const hasToFillSubcategories = Object.keys(policyExplorerCategories).some(categoryId =>
             [
                 CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES,
@@ -519,7 +503,7 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
                             orgUnitName: orgUnitNameInCell,
                             period,
                             references: areMarkdownReferences ? references : "",
-                            dataSet: substitutedDataSet,
+                            programCategories,
                             sortByMonth: policyExplorerCategoryId === CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID,
                         });
                     },

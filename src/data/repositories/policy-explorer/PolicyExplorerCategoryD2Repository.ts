@@ -44,6 +44,9 @@ const PROGRAM_CODE_TO_DATA_ELEMENT_CODE = {
     UHCW_PE_PopCov_G_InstitMonit_Name: "institutions_monitor_cover_info",
     UHCW_PE_PopCov_H_MainGaps_Name: "gaps_pop_cover_info",
     UHCW_PE_PopCov_I_VHIRole_Name: "VHI_role",
+    UHCW_PE_PopCov_J_BasisEntitChild_Name: "basis_entit_children",
+    UHCW_PE_PopCov_K_EntitChildContrib_Name: "entit_children_no_contrib",
+    UHCW_PE_PopCov_L_EntitRefugChild_Name: "entit_asylum_refu_children",
     UHCW_PE_ServCov_A_InstitProc_Name: "institutions_defining_benefits",
     UHCW_PE_ServCov_B_VariaPub_Name: "variation_pub_financed_benefits",
     UHCW_PE_ServCov_C_TypeHC_Name: "hc_not_well_cover",
@@ -60,6 +63,14 @@ const PROGRAM_CODE_TO_DATA_ELEMENT_CODE = {
     UHCW_PE_ServCov_N_OtherIss_Name: "access_issues",
     UHCW_PE_ServCov_O_MainGaps_Name: "gaps_service_cover",
     UHCW_PE_ServCov_P_VHIRole_Name: "VHI_cover_service_info",
+    UHCW_PE_ServCov_Q_CovHearing_Name: "coverage_hearing_aids",
+    UHCW_PE_ServCov_R_CovHearingChild_Name: "coverage_hearing_aids_children",
+    UHCW_PE_ServCov_S_CovGlasses_Name: "coverage_glasses",
+    UHCW_PE_ServCov_T_CovGlassesChild_Name: "coverage_glasses_children",
+    UHCW_PE_ServCov_U_CovDental_Name: "coverage_dental_tracers",
+    UHCW_PE_ServCov_V_CovDentalChild_Name: "coverage_dental_tracers_children",
+    UHCW_PE_ServCov_W_CovPsycho_Name: "coverage_psychotherapy",
+    UHCW_PE_ServCov_X_CovPsychoChild_Name: "coverage_psychotherapy_children",
     UHCW_PE_UserCharges_A_RoleNat_Name: "role_user_charges",
     UHCW_PE_UserCharges_B_MechProt_Name: "meachanisms_to_protect",
     UHCW_PE_UserCharges_C_ProtMechAuto_Name: "automatic_protect_mechanisms_info",
@@ -68,6 +79,10 @@ const PROGRAM_CODE_TO_DATA_ELEMENT_CODE = {
     UHCW_PE_UserCharges_F_VarCharges_Name: "variation_in_user",
     UHCW_PE_UserCharges_G_MainGaps_Name: "user_charges_main_gaps",
     UHCW_PE_UserCharges_H_VHIRole_Name: "VHI_cover_copay_info",
+    UHCW_PE_UserCharges_I_TypesCareChild_Name: "user_charges_types_care_children",
+    UHCW_PE_UserCharges_J_AvoidRefPric_Name: "avoid_copay_ref_pricing_out_med",
+    UHCW_PE_UserCharges_K_AvoidBalBill_Name: "avoid_copay_balance_billing",
+    UHCW_PE_UserCharges_L_ProtMechTargetChild_Name: "protect_mech_target_children",
     UHCW_PE_VolHeaIns_A_VHIRole_Name: "vhi_roles",
     UHCW_PE_VolHeaIns_B_SharePop_Name: "share_pop_covered",
     UHCW_PE_VolHeaIns_C_VHIShare_Name: "share_vhi_health",
@@ -83,7 +98,7 @@ const PROGRAM_CODE_TO_DATA_ELEMENT_CODE = {
     UHCW_PE_MainGaps_C_UserCharges_Name: "user_charges_gaps",
 };
 
-export const PROGRAM_DATA_ELEMENT_CODE_SUBSTITUTIONS = {
+const PROGRAM_DATA_ELEMENT_CODE_SUBSTITUTIONS = {
     [PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_MainGaps_A_PopCov_Name]:
         PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_PopCov_H_MainGaps_Name,
     [PROGRAM_CODE_TO_DATA_ELEMENT_CODE.UHCW_PE_MainGaps_B_ServCov_Name]:
