@@ -90,7 +90,11 @@ function setupDefinitions(root: HTMLElement): void {
     const expand = root.querySelector<HTMLButtonElement>("[data-expand]");
     const details = [...root.querySelectorAll<HTMLDetailsElement>("[data-entry] details")];
     const updateExpandLabel = () => {
-        if (expand) expand.textContent = details.every(item => item.open) ? "Collapse" : "Expand";
+        if (expand) {
+            expand.textContent = details.every(item => item.open)
+                ? expand.dataset.collapseLabel ?? "Collapse"
+                : expand.dataset.expandLabel ?? "Expand";
+        }
     };
     details.forEach(item => {
         const title = item.closest("[data-entry]")?.querySelector<HTMLButtonElement>("[data-definition-toggle]");

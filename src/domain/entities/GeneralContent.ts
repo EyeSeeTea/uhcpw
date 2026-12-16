@@ -2,6 +2,7 @@ export type GeneralContent = {
     footer: FooterContent;
     aboutUs: AboutUsContent;
     cookies: CookiesDisclaimerContent;
+    glossary: Readonly<{ expandLabel: string; collapseLabel: string }>;
     regionalPageMobilePopUp: RegionalPageMobilePopUpContent;
 };
 

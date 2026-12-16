@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { D2Api } from "@shared/types/d2-api";
 import { mainPagesProgram } from "@shared/data/repositories/common/getMainPagesContent";
+import { GeneralContentD2Repository } from "@shared/data/repositories/GeneralContentD2Repository";
 import { ReferenceTermsD2Repository } from "@shared/data/repositories/reference-terms/ReferenceTermsD2Repository";
 
 const options = [
@@ -60,5 +61,26 @@ describe("reference terms repository", () => {
 
     it("allows an empty program", async () => {
         await expect(repository([]).repository.getGlossary().toPromise()).resolves.toEqual([]);
+    });
+});
+
+describe("Glossary labels in MainPages", () => {
+    it.each([
+        {
+            mainPagesEvent: event({ eC46yVu5kPG: "Show definitions", MHpCR32qO6e: "Hide definitions" }),
+            labels: { expandLabel: "Show definitions", collapseLabel: "Hide definitions" },
+        },
+        {
+            mainPagesEvent: event({ eC46yVu5kPG: "Show definitions" }),
+            labels: { expandLabel: "Show definitions", collapseLabel: "" },
+        },
+    ])("maps configured labels and leaves missing labels empty", async ({ mainPagesEvent, labels }) => {
+        const api = new D2Api({ backend: "xhr" });
+        api.getMockAdapter()
+            .onGet(/\/events/, { params: expect.objectContaining({ program: mainPagesProgram }) })
+            .reply(200, { events: [mainPagesEvent] });
+
+        const content = await new GeneralContentD2Repository(api).get().toPromise();
+        expect(content.glossary).toEqual(labels);
     });
 });

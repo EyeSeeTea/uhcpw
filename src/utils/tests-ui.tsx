@@ -853,6 +853,7 @@ export function givenAGeneralContent(): GeneralContent {
         cookies: {
             policyUrl: "https://www.who.int/about/policies/privacy",
         },
+        glossary: { expandLabel: "", collapseLabel: "" },
         regionalPageMobilePopUp: {
             disclaimer: "This is the regional page mobile pop-up disclaimer.",
             buttonText: "Learn More",

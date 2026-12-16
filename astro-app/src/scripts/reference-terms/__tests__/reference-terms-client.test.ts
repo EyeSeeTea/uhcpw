@@ -8,7 +8,7 @@ describe("reference pages", () => {
         document.body.innerHTML = `<div data-reference-page="glossary">
             <div class="reference-controls" hidden><input id="reference-query"></div>
             <nav class="reference-alphabet" hidden><select data-letter-select><option value="All">All</option><option value="C">C</option></select><button data-letter="All">All</button><button data-letter="C">C</button></nav>
-            <button data-expand hidden>Expand</button>
+            <button data-expand data-expand-label="Show definitions" data-collapse-label="Hide definitions" hidden>Show definitions</button>
             <article data-entry data-search="Café Definition" data-initial="C" id="cafe"><h2><button type="button" data-definition-toggle aria-expanded="false" disabled>Café</button></h2><details><summary>Café Definition preview…</summary>Definition</details></article>
             <article data-entry data-search="Access Care" data-initial="A">Access<details><summary>Access Care preview…</summary>Care</details></article>
             <p data-empty hidden>Nothing found</p></div>`;
@@ -35,14 +35,14 @@ describe("reference pages", () => {
         expect(entries.map(entry => entry.hidden)).toEqual([false, true]);
         select.value = "All";
         select.dispatchEvent(new Event("change"));
-        const expand = screen.getByRole("button", { name: "Expand" });
+        const expand = screen.getByRole("button", { name: "Show definitions" });
         expect([...document.querySelectorAll<HTMLDetailsElement>("details")].every(item => !item.open)).toBe(true);
         expand.click();
         expect([...document.querySelectorAll<HTMLDetailsElement>("details")].every(item => item.open)).toBe(true);
-        expect(expand.textContent).toBe("Collapse");
+        expect(expand.textContent).toBe("Hide definitions");
         expand.click();
         expect([...document.querySelectorAll<HTMLDetailsElement>("details")].every(item => !item.open)).toBe(true);
-        expect(expand.textContent).toBe("Expand");
+        expect(expand.textContent).toBe("Show definitions");
 
         const title = within(screen.getByRole("heading", { name: "Café" })).getByRole("button", { name: "Café" });
         title.click();

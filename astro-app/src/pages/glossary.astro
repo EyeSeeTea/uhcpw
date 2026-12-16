@@ -11,6 +11,8 @@ import { buildGlossaryEntries } from "@/data/reference-terms/reference-terms-vie
 import "@/styles/reference-terms.css";
 
 const [data, generalContent] = await Promise.all([getGlossaryPageData(), getGeneralContent()]);
+const expandLabel = generalContent.glossary.expandLabel.trim() || "Expand";
+const collapseLabel = generalContent.glossary.collapseLabel.trim() || "Collapse";
 const previewLength = 150;
 const entries = buildGlossaryEntries(data).map(entry => ({
     ...entry,
@@ -27,7 +29,11 @@ const entries = buildGlossaryEntries(data).map(entry => ({
         <div class="reference-content">
             <div class="reference-filter-bar">
                 <ReferenceAlphabet initials={entries.map(entry => entry.initial)} />
-                {entries.some(entry => entry.preview) && <button type="button" class="reference-link" data-expand hidden>Expand</button>}
+                {entries.some(entry => entry.preview) && (
+                    <button type="button" class="reference-link" data-expand data-expand-label={expandLabel} data-collapse-label={collapseLabel} hidden>
+                        {expandLabel}
+                    </button>
+                )}
             </div>
             <div class="reference-entries">
                 {entries.map(entry => (

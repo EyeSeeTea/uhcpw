@@ -9,6 +9,8 @@ const mainPageDataElements = {
     aboutUsTitle: "gYzFGI0mMLQ",
     aboutUsSubtitle: "aY5eSBLrOMc",
     cookiesPolicyUrl: "FQr8rUGtOVC",
+    glossaryExpandLabel: "eC46yVu5kPG",
+    glossaryCollapseLabel: "MHpCR32qO6e",
 } as const;
 
 const regionalPageMobilePopUpDataElements = {
@@ -34,6 +36,12 @@ export class GeneralContentD2Repository implements GeneralContentRepository {
             cookies: {
                 policyUrl:
                     mainPageContent.find(dv => dv.dataElement === mainPageDataElements.cookiesPolicyUrl)?.value || "",
+            },
+            glossary: {
+                expandLabel:
+                    mainPageContent.find(dv => dv.dataElement === mainPageDataElements.glossaryExpandLabel)?.value || "",
+                collapseLabel:
+                    mainPageContent.find(dv => dv.dataElement === mainPageDataElements.glossaryCollapseLabel)?.value || "",
             },
             regionalPageMobilePopUp: {
                 disclaimer:
