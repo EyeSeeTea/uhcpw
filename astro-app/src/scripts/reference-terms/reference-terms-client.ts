@@ -56,8 +56,10 @@ function setupFilters(root: HTMLElement, query: HTMLInputElement): () => void {
                 (letter !== "All" && entry.dataset.initial !== letter);
         });
         groups.forEach(group => {
+            const visibleCount = group.querySelectorAll("[data-entry]:not([hidden])").length;
             const groupEmpty = group.querySelector<HTMLElement>("[data-group-empty]");
-            if (groupEmpty) groupEmpty.hidden = Boolean(group.querySelector("[data-entry]:not([hidden])"));
+            if (groupEmpty) groupEmpty.hidden = visibleCount > 0;
+            group.style.setProperty("--abbreviation-group-rows", String(1 + Math.max(1, visibleCount)));
         });
         if (letterSelect) letterSelect.value = letter;
         const noMatches = entries.length > 0 && entries.every(entry => entry.hidden);

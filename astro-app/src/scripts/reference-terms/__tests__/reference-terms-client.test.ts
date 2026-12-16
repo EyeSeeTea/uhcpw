@@ -93,7 +93,7 @@ describe("reference pages", () => {
     it("keeps abbreviation categories visible when search or initial filters hide their entries", () => {
         document.body.innerHTML = `<div data-reference-page="abbreviations"><div class="reference-controls" hidden><input id="reference-query"></div>
             <nav class="reference-alphabet" hidden><button data-letter="All">All</button><button data-letter="F">F</button><button data-letter="W">W</button></nav>
-            <section data-group id="general"><p data-group-empty hidden>No matches</p><div data-entry data-initial="W" data-search="WHO World Health Organization">WHO World Health Organization</div></section>
+            <section data-group id="general"><p data-group-empty hidden>No matches</p><div data-entry data-initial="W" data-search="WHO World Health Organization">WHO World Health Organization</div><div data-entry data-initial="W" data-search="WB World Bank">WB World Bank</div></section>
             <section data-group id="language"><p data-group-empty hidden>No matches</p><div data-entry data-initial="F" data-search="FR French">FR French</div></section><p data-filter-status role="status"></p></div>`;
         initReferencePage("abbreviations");
         const input = document.querySelector<HTMLInputElement>("input")!;
@@ -101,8 +101,10 @@ describe("reference pages", () => {
         input.dispatchEvent(new Event("input"));
         const groups = [...document.querySelectorAll<HTMLElement>("[data-group]")];
         const emptyCategories = () => groups.map(group => !group.querySelector<HTMLElement>("[data-group-empty]")!.hidden);
+        const groupRows = () => groups.map(group => group.style.getPropertyValue("--abbreviation-group-rows"));
         expect(groups.map(group => group.hidden)).toEqual([false, false]);
         expect(emptyCategories()).toEqual([true, false]);
+        expect(groupRows()).toEqual(["2", "2"]);
         document.querySelector<HTMLButtonElement>('[data-letter="W"]')!.click();
         expect(emptyCategories()).toEqual([true, true]);
         expect(screen.getByRole("status").textContent).toBe("No abbreviations found.");
@@ -112,6 +114,7 @@ describe("reference pages", () => {
         input.dispatchEvent(new Event("input"));
         screen.getByRole("button", { name: "All" }).click();
         expect(emptyCategories()).toEqual([false, false]);
+        expect(groupRows()).toEqual(["3", "2"]);
     });
 
     it("scrolls a focused abbreviation clear of its sticky heading only when needed", () => {
