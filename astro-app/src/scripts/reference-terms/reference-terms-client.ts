@@ -90,13 +90,17 @@ function setupDefinitions(root: HTMLElement): void {
     const expand = root.querySelector<HTMLButtonElement>("[data-expand]");
     const expandText = expand?.querySelector("[data-expand-text]");
     const details = [...root.querySelectorAll<HTMLDetailsElement>("[data-entry] details")];
+    const expandableDetails = () => details.filter(item => !item.closest("[data-preview-fits]"));
     const updateExpandLabel = () => {
         if (expand && expandText) {
-            expandText.textContent = details.every(item => item.open)
+            const expandable = expandableDetails();
+            expand.hidden = expandable.length === 0;
+            expandText.textContent = expandable.every(item => item.open)
                 ? expand.dataset.collapseLabel ?? "Collapse"
                 : expand.dataset.expandLabel ?? "Expand";
         }
     };
+    setupDefinitionPreviews(details, updateExpandLabel);
     details.forEach(item => {
         const title = item.closest("[data-entry]")?.querySelector<HTMLButtonElement>("[data-definition-toggle]");
         if (title) {
@@ -111,12 +115,102 @@ function setupDefinitions(root: HTMLElement): void {
         });
     });
     expand?.addEventListener("click", () => {
-        const shouldOpen = details.some(item => !item.open);
+        const expandable = expandableDetails();
+        const shouldOpen = expandable.some(item => !item.open);
         details.forEach(item => {
             item.open = shouldOpen;
         });
         updateExpandLabel();
     });
+}
+
+function setupDefinitionPreviews(details: HTMLDetailsElement[], updateExpandLabel: () => void): void {
+    if (!details.length || typeof ResizeObserver === "undefined") return;
+
+    const fitPreviews = new Map<Element, (force?: boolean) => void>();
+    const observedWidths = new WeakMap<Element, number>();
+    const pending = new Set<Element>();
+    let resizeTimeout: number | undefined;
+    const observer = new ResizeObserver(entries => {
+        let resized = false;
+        entries.forEach(({ target, contentRect: { width } }) => {
+            const previousWidth = observedWidths.get(target);
+            if (width === previousWidth) return;
+            observedWidths.set(target, width);
+            if (!width) {
+                pending.delete(target);
+            } else if (!previousWidth) {
+                fitPreviews.get(target)?.();
+            } else {
+                pending.add(target);
+                resized = true;
+            }
+        });
+        if (!resized) return;
+
+        window.clearTimeout(resizeTimeout);
+        resizeTimeout = window.setTimeout(() => {
+            pending.forEach(target => fitPreviews.get(target)?.());
+            pending.clear();
+        }, 100);
+    });
+
+    details.forEach(item => {
+        const entry = item.closest<HTMLElement>("[data-entry]");
+        const staticDefinition = entry?.querySelector<HTMLElement>(".definition-static");
+        const summary = item.querySelector("summary");
+        const preview = summary?.querySelector<HTMLElement>("[data-preview]");
+        if (!entry || !summary || !preview?.dataset.preview) return;
+
+        const characters = Array.from(preview.dataset.preview);
+        let previousWidth = 0;
+        const fitPreview = (force = false) => {
+            // A fractional change in a grid column can move text to the next line.
+            const { width } = entry.getBoundingClientRect();
+            if (!width) return;
+            if (!force && width === previousWidth) return;
+            if (staticDefinition) {
+                const previouslyFit = entry.hasAttribute("data-preview-fits");
+                entry.setAttribute("data-preview-fits", "");
+                const maxHeight = 2 * Number.parseFloat(getComputedStyle(staticDefinition).lineHeight);
+                const fits = staticDefinition.scrollHeight <= Math.round(maxHeight);
+                entry.toggleAttribute("data-preview-fits", fits);
+                if (fits !== previouslyFit) updateExpandLabel();
+                if (fits) {
+                    previousWidth = width;
+                    return;
+                }
+            }
+            if (item.open) {
+                previousWidth = 0;
+                return;
+            }
+            previousWidth = width;
+
+            summary.setAttribute("data-inline-preview", "");
+            const maxHeight = 2 * Number.parseFloat(getComputedStyle(summary).lineHeight);
+            const fits = (length: number) => {
+                // A word joiner keeps the ellipsis and inline chevron together.
+                preview.textContent = characters.slice(0, length).join("").trimEnd() + "…\u2060";
+                return summary.scrollHeight <= Math.round(maxHeight);
+            };
+            if (fits(characters.length)) return;
+
+            let low = 0;
+            let high = characters.length - 1;
+            while (low < high) {
+                const middle = Math.ceil((low + high) / 2);
+                if (fits(middle)) low = middle;
+                else high = middle - 1;
+            }
+            fits(low);
+        };
+
+        fitPreviews.set(entry, fitPreview);
+        observer.observe(entry);
+        item.addEventListener("toggle", () => fitPreview());
+    });
+    void document.fonts?.ready.then(() => fitPreviews.forEach(fitPreview => fitPreview(true)));
 }
 
 function setupFragmentNavigation(root: HTMLElement, clearFilters: () => void): void {

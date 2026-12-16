@@ -28,7 +28,7 @@ The Astro data module SHALL fetch glossary and abbreviation entries through the 
 
 ### Requirement: Glossary supports finding and reading definitions
 
-The `/glossary` page SHALL display terms alphabetically, with short definitions shown in full and longer definitions collapsed to a preview of up to 150 characters followed by an ellipsis and the blue Methods chevron. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. The bulk definition control SHALL be labeled “Expand” when any definition is collapsed and “Collapse” when all definitions are open.
+The `/glossary` page SHALL display terms alphabetically, with definitions shown in full when they are at most 150 characters and fit within two lines at the current column width. All other definitions SHALL initially be collapsed to a preview of up to 150 characters and at most two visible lines, with an ellipsis immediately followed by the blue Methods chevron. Each definition SHALL start with an upper-case letter, whatever the case of the stored content. Search SHALL match terms and definitions without regard to case or accents, and an initial-letter filter SHALL narrow the displayed terms. The bulk definition control SHALL be labeled “Expand” when any definition is collapsed and “Collapse” when all definitions are open.
 
 #### Scenario: Search and letter filter are combined
 

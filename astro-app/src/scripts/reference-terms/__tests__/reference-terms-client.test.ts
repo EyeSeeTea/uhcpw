@@ -51,6 +51,36 @@ describe("reference pages", () => {
         await waitFor(() => expect(title.getAttribute("aria-expanded")).toBe("false"));
     });
 
+    it("expands definitions that become expandable after bulk expand", () => {
+        const entry = document.getElementById("cafe")!;
+        const definition = entry.querySelector<HTMLDetailsElement>("details")!;
+        entry.setAttribute("data-preview-fits", "");
+        initReferencePage("glossary");
+
+        screen.getByRole("button", { name: "Show definitions" }).click();
+        entry.removeAttribute("data-preview-fits");
+
+        expect(definition.open).toBe(true);
+        expect(screen.getByRole("button", { name: "Hide definitions" })).toBeVisible();
+    });
+
+    it("keeps definitions collapsed when they become expandable again after bulk collapse", () => {
+        initReferencePage("glossary");
+        const entry = document.getElementById("cafe")!;
+        const definition = entry.querySelector<HTMLDetailsElement>("details")!;
+
+        screen.getByRole("button", { name: "Show definitions" }).click();
+        expect(definition.open).toBe(true);
+
+        // Simulate the layout switching to a full definition at a wider width.
+        entry.setAttribute("data-preview-fits", "");
+        screen.getByRole("button", { name: "Hide definitions" }).click();
+        entry.removeAttribute("data-preview-fits");
+
+        expect(definition.open).toBe(false);
+        expect(screen.getByRole("button", { name: "Show definitions" })).toBeVisible();
+    });
+
     it("reveals a linked definition", () => {
         const scroll = vi.fn();
         document.getElementById("cafe")!.scrollIntoView = scroll;

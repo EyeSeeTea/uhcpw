@@ -204,13 +204,53 @@
 }
 
 .reference-entry details:not([open]) .definition-full,
-.reference-entry details[open] :is(.definition-preview, .definition-ellipsis) {
+.reference-entry details[open] .definition-preview {
     display: none;
+}
+
+.reference-entry:not([data-preview-fits]) :is(.reference-term-static, .definition-static),
+.reference-entry[data-preview-fits] :is([data-definition-toggle], details) {
+    display: none;
+}
+
+.reference-entry details:not([open]) summary {
+    line-height: 1.43;
+}
+
+@media screen {
+    .reference-entry details:not([open]) summary[data-inline-preview],
+    .reference-entry[data-preview-fits] .definition-static {
+        max-block-size: 2lh;
+        overflow: hidden;
+    }
+}
+
+.reference-entry details:not([open]) summary:not([data-inline-preview]) {
+    position: relative;
+}
+
+.reference-entry details:not([open]) summary:not([data-inline-preview]) .definition-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    padding-inline-end: 24px;
 }
 
 .definition-indicator {
     display: inline-block;
-    white-space: nowrap;
+}
+
+.reference-entry details:not([open]) summary:not([data-inline-preview]) .definition-indicator {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    line-height: 0;
+}
+
+.reference-entry details:not([open]) summary[data-inline-preview] .definition-indicator {
+    line-height: 0;
+    vertical-align: top;
 }
 
 .definition-chevron {
