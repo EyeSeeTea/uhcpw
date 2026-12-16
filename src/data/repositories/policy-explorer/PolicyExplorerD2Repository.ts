@@ -68,18 +68,6 @@ export const REFERENCES_TAB_NAME = "References";
 export const GENERAL_INFOMRATION_TAB_NAME = "General information";
 export const DATE_OF_DOWNLOAD = "Date of download:";
 
-const sortedPolicyExplorerCategoriesToDownload: Record<string, Id> = {
-    populationCoverage: "uG2PbDfOc0w",
-    entitlementsForUndocumented: "Nx6S3aQkvWe",
-    serviceCoverage: "W4CqlzcDPB1",
-    userCharges: "mCMVwmnGWJF",
-    userChargesByHealthCare: "u800TAhsIBY",
-    userChargesApplyByHealthCare: "u800TAhsIBY_Cat",
-    voluntaryHealthInsurance: "uImM4yTeeV3",
-    mainGapsInFinancedCoverage: "e6cfI6vWYEF",
-    changesInCoveragePolicy: "Dg4b8bTfEIr",
-};
-
 const REFERENCES_REGEX = /\[.*?\]: <\/> ".*?"/g;
 const REGEX_INSIDE_PARENTHESIS = /BIH \(([^)]+)\)/;
 
@@ -191,12 +179,10 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
         policyExplorer: PolicyExplorer,
         fileName?: string
     ): FutureData<void> {
-        const sortedCategoriesToDownload = Object.keys(policyExplorer.tables).sort((categoryIdA, categoryIdB) => {
-            return (
-                Object.values(sortedPolicyExplorerCategoriesToDownload).indexOf(categoryIdA) -
-                Object.values(sortedPolicyExplorerCategoriesToDownload).indexOf(categoryIdB)
-            );
-        });
+        // The categories are in the order of the menu
+        const sortedCategoriesToDownload = _.sortBy(Object.keys(policyExplorer.tables), categoryId =>
+            categories.findIndex(({ id }) => id === categoryId)
+        );
         const generalInformationTab = this.getGeneralInformationTab(policyExplorer.generalInfo);
         const referencesTab = this.getReferencesTab(policyExplorer.references);
 
