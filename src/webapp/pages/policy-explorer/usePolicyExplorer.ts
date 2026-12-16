@@ -35,6 +35,7 @@ const INITIAL_NORMAL_ORIENTED_TABLES = [
     CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID,
     CATEGORY_BY_TYPE_OF_HEALTHCARE.TYPES_OF_USER_CHARGES,
     CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES,
+    CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN,
 ];
 
 export const CATEGORIES_WITHOUT_SUBCATEGORIES = [
@@ -501,6 +502,7 @@ function buildCategoryFilterOptions(categories: PolicyExplorerCategory[]): Categ
                     type: "selectable",
                     value: selectableCategory.id,
                     text: selectableCategory.name,
+                    textInGroup: selectableCategory.nameInGroup,
                     subcategories: selectableCategory.subcategories?.map(subcategory => ({
                         value: subcategory.id,
                         text: subcategory.name,

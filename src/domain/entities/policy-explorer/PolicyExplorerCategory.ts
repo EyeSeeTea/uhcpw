@@ -4,6 +4,8 @@ export type PolicyExplorerSelectableCategory = {
     type: "selectable";
     id: string;
     name: string;
+    /** Short name to use next to the name of its group, when the name already includes the one of the group */
+    nameInGroup?: string;
     subcategories: PolicyExplorerSubcategory[];
     description: string;
 };

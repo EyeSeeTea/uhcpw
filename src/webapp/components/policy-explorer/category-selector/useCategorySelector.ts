@@ -16,6 +16,8 @@ export type CategoryOption = CategorySelectableOption | CategoryGroupOption;
 export type CategorySelectableOption = {
     type: "selectable";
     text: string;
+    /** Short text for the menu, where the category is already under the text of its group */
+    textInGroup?: string;
     value: string;
     subcategories: SubcategoryOption[];
     description: string;
@@ -181,6 +183,9 @@ export const useCategorySelector = ({
         return categoryOptions
             .map((category): CategoryOption | undefined => {
                 if (category.type === "group") {
+                    const isGroupFound = category.text.toLowerCase().includes(searchTerm.toLowerCase());
+                    if (isGroupFound) return category;
+
                     const filteredSelectableCategories = category.categories
                         .map(selectableCategory => ({
                             ...selectableCategory,

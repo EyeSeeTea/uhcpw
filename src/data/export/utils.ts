@@ -190,6 +190,13 @@ export function hideEmptyRows(sheet: XlsxPopulate.Sheet, rowLimit: number, start
     });
 }
 
+function isUserChargesByTypeOfCareTab(tabName: string): boolean {
+    return (
+        tabName === categoriesNameWithLessThan31Chars.u800TAhsIBY ||
+        tabName === categoriesNameWithLessThan31Chars.nJUlPdhy2FE
+    );
+}
+
 export function getCellStyles(sheet: Sheet, tab: Tab, rowDataIndex: number, columnDataIndex: number) {
     const rowNumber = rowDataIndex + 1;
     const column = getColumnLetterByIndex(columnDataIndex);
@@ -199,7 +206,7 @@ export function getCellStyles(sheet: Sheet, tab: Tab, rowDataIndex: number, colu
     const isDownloadDateCell =
         tabName === GENERAL_INFOMRATION_TAB_NAME && sheet.cell(cellRef).value()?.toString()?.includes(DATE_OF_DOWNLOAD);
     const isTypeOfHealthCareColumn =
-        tabName === categoriesNameWithLessThan31Chars.u800TAhsIBY &&
+        isUserChargesByTypeOfCareTab(tabName) &&
         sheet.cell(`${column}2`).value()?.toString()?.includes(TYPE_OF_HEALTH_CARE_HEADER_NAME);
 
     if (columnDataIndex === 0 && rowDataIndex === 0) {
@@ -217,13 +224,13 @@ export function getCellStyles(sheet: Sheet, tab: Tab, rowDataIndex: number, colu
                 rowDataIndex === 1 ||
                 tabName === REFERENCES_TAB_NAME ||
                 tabName === categoriesNameWithLessThan31Chars.Dg4b8bTfEIr ||
-                tabName === categoriesNameWithLessThan31Chars.u800TAhsIBY,
+                isUserChargesByTypeOfCareTab(tabName),
             fill: {
                 ...CELL_STYLES.headerCell.fill,
                 color:
                     rowDataIndex !== 1 &&
                     (tabName === categoriesNameWithLessThan31Chars.Dg4b8bTfEIr ||
-                        tabName === categoriesNameWithLessThan31Chars.u800TAhsIBY ||
+                        isUserChargesByTypeOfCareTab(tabName) ||
                         tabName === REFERENCES_TAB_NAME)
                         ? CELL_STYLES.dataCell.fill.color
                         : CELL_STYLES.headerCell.fill.color,
@@ -345,7 +352,7 @@ function getColumnWidth(sheet: Sheet, tabName: string, columnDataIndex: number):
     }
 
     if (
-        tabName === categoriesNameWithLessThan31Chars.u800TAhsIBY &&
+        isUserChargesByTypeOfCareTab(tabName) &&
         (headerColumnValue === "User charges apply" || headerColumnValue === TYPE_OF_HEALTH_CARE_HEADER_NAME)
     ) {
         return USER_CHARGES_BY_HEALTH_CARE_COLUMN_WIDTHS.typeOfHealthCareColumnOrUserChargesApplyColumn;
@@ -353,6 +360,7 @@ function getColumnWidth(sheet: Sheet, tabName: string, columnDataIndex: number):
 
     switch (tabName) {
         case categoriesNameWithLessThan31Chars.u800TAhsIBY:
+        case categoriesNameWithLessThan31Chars.nJUlPdhy2FE:
             return USER_CHARGES_BY_HEALTH_CARE_COLUMN_WIDTHS.default;
         case categoriesNameWithLessThan31Chars.u800TAhsIBY_Cat:
             return COLUMN_WIDTHS.icon;

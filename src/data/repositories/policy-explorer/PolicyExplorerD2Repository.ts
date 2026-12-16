@@ -57,7 +57,8 @@ const FILE_NAME = "PolicyExplorer";
 
 export const categoriesNameWithLessThan31Chars: Record<string, string> = {
     Dg4b8bTfEIr: "Changes in coverage policy",
-    u800TAhsIBY: "User charges by care",
+    u800TAhsIBY: "User charges by care - General",
+    nJUlPdhy2FE: "User charges by care - Children",
     e6cfI6vWYEF: "Main gaps in financed coverage",
     u800TAhsIBY_Cat: "User charges by care (chart)",
     Nx6S3aQkvWe: "Entitlements for undocumented",
@@ -412,6 +413,7 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
         const hasToFillSubcategories = Object.keys(policyExplorerCategories).some(categoryId =>
             [
                 CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES,
+                CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN,
                 CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_APPLY,
                 DATASET_ENTITLEMENTS_FOR_UNDOCUMENTED_CATEGORY,
             ].includes(categoryId)
@@ -537,9 +539,11 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
         return Object.keys(policyExplorerCategories).reduce((acc, categoryId) => {
             switch (categoryId) {
                 case CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES:
+                case CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN:
                     return {
                         ...acc,
                         [categoryId]: TableBuilderByTypeOfHealthcare.fillSubcategories(
+                            categoryId,
                             policyExplorerCategories[categoryId]
                         ),
                     };

@@ -14,7 +14,7 @@ import { buildInfoBoxContent, getMainPagesContent, InfoBoxDataElements } from ".
 import { InmemoryCache } from "../../cache/InmemoryCache";
 import { getInfoNotes, InfoNotes } from "../../common/getInfoNotes";
 import _ from "lodash";
-import { TYPES_OF_HEALTH_CARE } from "./builders/TableBuilderByTypeOfHealthcare";
+import { getTypesOfHealthCare } from "./builders/TableBuilderByTypeOfHealthcare";
 import { USER_CHARGES_APPLY_TYPES_OF_HEALTH_CARE } from "./builders/TableBuilderCoveredHealthcareByType";
 import { Maybe } from "../../../types/utils";
 import { policyExplorerDataSet_ID } from "../common/getPolicyExplorerDataValues";
@@ -26,6 +26,9 @@ const CHANGES_AREA_CATEGORY_OPTIONSET = "po0HzvS3s3w";
 // NOTICE: This is hardcoded because this is not a section in metadata
 export const COMPARATIVE_POLICY_CHARTS_CATEGORY_GROUP_ID = "COMPARATIVE_POLICY_CHARTS_CATEGORY_GROUP_ID";
 
+// NOTICE: This is hardcoded because the group is not a section in metadata, only its categories are
+const USER_CHARGES_BY_TYPE_OF_CARE_CATEGORY_GROUP_ID = "USER_CHARGES_BY_TYPE_OF_CARE_CATEGORY_GROUP_ID";
+
 // NOTICE: This is hardcoded because this is no longer a section in the dataset. The id is the one of the old section
 const MAIN_GAPS_IN_COVERAGE_CATEGORY_ID = "e6cfI6vWYEF";
 
@@ -34,6 +37,7 @@ const COVERAGE_POLICY_FOR_CHILDREN_CATEGORY_ID = "NxfgSxtiVwe";
 
 export const CATEGORY_BY_TYPE_OF_HEALTHCARE = {
     USER_CHARGES: "u800TAhsIBY",
+    USER_CHARGES_CHILDREN: "nJUlPdhy2FE",
     TYPES_OF_USER_CHARGES: "lHk8jtKonPh",
     // not a section in dataset or program event. Programmatically created and handled based on USER_CHARGES
     USER_CHARGES_APPLY: "u800TAhsIBY_Cat",
@@ -141,6 +145,19 @@ const CATEGORIES_WITHOUT_DATASET_SECTION = [
     },
 ];
 
+const USER_CHARGES_BY_TYPE_OF_CARE_CATEGORIES = [
+    {
+        id: CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES,
+        name: "User charges by type of care: General population",
+        nameInGroup: "General population",
+    },
+    {
+        id: CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN,
+        name: "User charges by type of care: Children",
+        nameInGroup: "Children",
+    },
+];
+
 const CATEGORY_DATASET_TO_PROGRAM = {
     [DATASET_POPULATION_COVERAGE_CATEGORY]: PROGRAM_POPULATION_COVERAGE_CATEGORY,
     [DATASET_SERVICE_COVERAGE_CATEGORY]: PROGRAM_SERVICE_COVERAGE_CATEGORY,
@@ -153,8 +170,6 @@ const sectionsList = [
     DATASET_SERVICE_COVERAGE_CATEGORY,
     DATASET_USER_CHARGES_COPAYMENTS_CATEGORY,
     DATASET_VOLUNTARY_HEALTH_INSURANCE_CATEGORY,
-    CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES,
-    // CATEGORY_BY_TYPE_OF_HEALTHCARE.TYPES_OF_USER_CHARGES,
     CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID,
 ];
 
@@ -308,7 +323,7 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
             comparativePolicyChartsCategory,
             ...dataSetSections
                 .filter(({ id }) => CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID !== id)
-                .flatMap((section): PolicyExplorerCategory[] => {
+                .map((section): PolicyExplorerCategory => {
                     const notes = infoNotes[section.id] || "";
 
                     // To prevent fallback on dataSet if section is not in program
@@ -322,30 +337,43 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
                             id: CATEGORY_DATASET_TO_PROGRAM[section.id as keyof typeof CATEGORY_DATASET_TO_PROGRAM],
                         }) || sectionFallback;
 
-                    if (section.id === CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES) {
-                        return [
-                            {
-                                id: section.id,
-                                name: displayName.replace("Policy Explorer - ", ""),
-                                subcategories: TYPES_OF_HEALTH_CARE.map(type => ({ id: type, name: type })),
-                                description: notes,
-                                type: "selectable",
-                            },
-                        ];
-                    }
-
-                    return [
-                        {
-                            id: section.id,
-                            name: displayName.replace("Policy Explorer - ", ""),
-                            subcategories: this.sortSubcategories(dataElements, sectionsEvent, section.dataElements),
-                            description: notes,
-                            type: "selectable",
-                        },
-                    ];
+                    return {
+                        id: section.id,
+                        name: displayName.replace("Policy Explorer - ", ""),
+                        subcategories: this.sortSubcategories(dataElements, sectionsEvent, section.dataElements),
+                        description: notes,
+                        type: "selectable",
+                    };
                 }),
+            ...this.getUserChargesByTypeOfCareCategories(dataSet, infoNotes),
             ...categoriesWithoutDataSetSection,
             changesInCoveragePolicyMergedCategory,
+        ];
+    }
+
+    private getUserChargesByTypeOfCareCategories(
+        dataSet: Maybe<D2DataSet>,
+        infoNotes: InfoNotes
+    ): PolicyExplorerGroupCategory[] {
+        const categories = USER_CHARGES_BY_TYPE_OF_CARE_CATEGORIES.filter(({ id }) =>
+            dataSet?.sections.some(section => section.id === id)
+        ).map(
+            (category): PolicyExplorerSelectableCategory => ({
+                ...category,
+                subcategories: getTypesOfHealthCare(category.id).map(type => ({ id: type, name: type })),
+                description: infoNotes[category.id] || "",
+                type: "selectable",
+            })
+        );
+        if (categories.length === 0) return [];
+
+        return [
+            {
+                id: USER_CHARGES_BY_TYPE_OF_CARE_CATEGORY_GROUP_ID,
+                name: "User charges (co-payments) by type of care",
+                categories,
+                type: "group",
+            },
         ];
     }
 

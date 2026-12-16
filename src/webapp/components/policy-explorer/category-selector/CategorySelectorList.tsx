@@ -84,7 +84,7 @@ export const CategorySelectorList = React.memo(
                                         <Node
                                             key={selectableCategory.value}
                                             nodeId={selectableCategory.value}
-                                            name={selectableCategory.text}
+                                            name={selectableCategory.textInGroup ?? selectableCategory.text}
                                             selected={isAllCategorySelected(selectableCategory.value)}
                                             onSelectedChange={(nodeId: string, selected: boolean) =>
                                                 handleSelectedAllSubcategories(

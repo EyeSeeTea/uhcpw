@@ -10,26 +10,6 @@ import { CATEGORY_BY_TYPE_OF_HEALTHCARE } from "../PolicyExplorerCategoryD2Repos
 import { Id } from "../../../../domain/entities/Ref";
 import { Maybe } from "../../../../types/utils";
 
-export const TYPES_OF_HEALTH_CARE = [
-    "Outpatient primary care visits",
-    "Outpatient specialist visits",
-    "Psychotherapy visits",
-    "Outpatient emergency visits",
-    "Outpatient prescribed medicines",
-    "Medical products, until 2026",
-    "Medical products: glasses",
-    "Medical products: hearing aids",
-    "Medical products: NCDs, mobility and daily living",
-    "Diagnostic tests",
-    "Emergency dental care",
-    "Dental visits",
-    "Dental care treatment",
-    "Inpatient care",
-    "Inpatient medicines",
-] as const;
-
-type HealthCareType = typeof TYPES_OF_HEALTH_CARE[number];
-
 type DataElementsByTypeOfHealthCare = Readonly<Record<string, ReadonlyArray<Id>>>;
 
 const USER_CHARGES_COLUMNS = [
@@ -41,7 +21,7 @@ const USER_CHARGES_COLUMNS = [
 ] as const;
 
 // The data elements of each type of health care are in the same order as USER_CHARGES_COLUMNS
-const USER_CHARGES_DATA_ELEMENTS: Readonly<Record<HealthCareType, ReadonlyArray<Id>>> = {
+const USER_CHARGES_DATA_ELEMENTS: DataElementsByTypeOfHealthCare = {
     "Outpatient primary care visits": ["giUCPiCe745", "mTB12rvpJWd", "b29bW9mc9C7", "tu36CFgEoh8", "mSgmJhjn4Bi"],
     "Outpatient specialist visits": ["SWX96A7gnpA", "wDQRlBezRAs", "ZkElvtoVJSd", "zsiuJlUSvAW", "o6d3FfwRVj7"],
     "Psychotherapy visits": ["hCut2gWc5Gj", "u80Za5692rX", "yaIOVBGrDoR", "rjILnclRJtV", "CZ76Yru4mzb"],
@@ -63,6 +43,66 @@ const USER_CHARGES_DATA_ELEMENTS: Readonly<Record<HealthCareType, ReadonlyArray<
     "Dental care treatment": ["RtLyOZpUtqO", "Py0PrMRPlUj", "Bwx3a0w5orN", "KQVn9LNZPlq", "SINKYu3EMgX"],
     "Inpatient care": ["TaS7d80ciTe", "L6ly0Y1uCe2", "syr5O2Mj2vL", "Urb1llvnJV4", "Ai7ziQeOU53"],
     "Inpatient medicines": ["NJ8zBQdwnd2", "KfHkuuRZdBh", "lj174orsYYW", "eRfuZtUFbPK", "Ut93noOXsdK"],
+};
+
+// The data elements of each type of health care are in the same order as USER_CHARGES_COLUMNS
+const USER_CHARGES_CHILDREN_DATA_ELEMENTS: DataElementsByTypeOfHealthCare = {
+    "Outpatient primary care visits for children": [
+        "C3Gpz8UbX4x",
+        "qdi7Aw0gUfO",
+        "Tr3a5o3z9jp",
+        "Z1T5xOaIud3",
+        "Qz38hGGZ7H5",
+    ],
+    "Outpatient specialist visits for children": [
+        "HCtTrwaIZXM",
+        "zyMGCixs7o5",
+        "lw4ntrNz2iy",
+        "xTDqYUjTbWI",
+        "JRFl60vSLC6",
+    ],
+    "Psychotherapy visits for children": ["PKjlsa4SWSe", "DzHuWiSH9wz", "pZO9nU3R7pC", "Gzjv4mr2AjC", "h40mLdKMQbm"],
+    "Outpatient emergency visits for children": [
+        "KRCkrUJiDtw",
+        "KwVLR7kcTFZ",
+        "sK2HWJ2x43N",
+        "G2M446ivQX5",
+        "b2BHS9ntaps",
+    ],
+    "Outpatient prescribed medicines for children": [
+        "WVEEUloC0mo",
+        "gDHqAHHfRdB",
+        "yTSRhRCDwVb",
+        "IHBN0urrhQC",
+        "bBANTjb5V5u",
+    ],
+    "Medical products: glasses for children": [
+        "g0JFOXhN9no",
+        "oRpHi2jrBgI",
+        "Z3EAjM41Iq6",
+        "xqFLljQzpyh",
+        "aUDeeZmA8G9",
+    ],
+    "Medical products: hearing aids for children": [
+        "lg1N8Oa8aVQ",
+        "vrwyRzH412n",
+        "cWNnI5P3T1R",
+        "OBi85eTeuat",
+        "CXVoySMaClR",
+    ],
+    "Medical products: NCDs, mobility and daily living for children": [
+        "AWY0uXZs318",
+        "FPdMV1ghZci",
+        "V4tBMNVr5XX",
+        "MIb333BmcUB",
+        "ZDhToiwaD5J",
+    ],
+    "Diagnostic tests for children": ["GVZjQVD9GEg", "lzYY3U8R3KT", "EG1iqXXpfcs", "Z3a6sDCUMnW", "X5mGVssNO4W"],
+    "Emergency dental care for children": ["LeB70ouNSDY", "mfO4zrlAvhO", "nCt7m3zGVzD", "iacLDgxriA8", "sbI63InOC4V"],
+    "Dental visits for children": ["qNAPnDjShYE", "xJDgieWsvAM", "HNQ9NrejIJJ", "uh8Mhj9eMzf", "tHMoxCV6NLt"],
+    "Dental care treatment for children": ["v5znvTbnoYE", "CicV1XC57MF", "KH1XfK21K8E", "thfM2NvjmlR", "LRo4gQy5z33"],
+    "Inpatient care for children": ["RZ5mtivdglL", "jvPnTgXyNK9", "QiDU3amSASn", "WlyNNPz99lO", "PKknkLuoAit"],
+    "Inpatient medicines for children": ["yQovsqqRV5w", "SE01CwsqxcO", "ax9CPiAmhEo", "XfsRTMcUJx0", "t82okrMQ2aq"],
 };
 
 const TYPES_OF_USER_CHARGE_COLUMNS = [
@@ -108,9 +148,18 @@ type TypeOfHealthCareTable = Readonly<{
 }>;
 
 function getTypeOfHealthCareTable(policyExplorerCategoryId: string): TypeOfHealthCareTable {
-    return policyExplorerCategoryId === CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES
-        ? { columns: USER_CHARGES_COLUMNS, dataElementsByType: USER_CHARGES_DATA_ELEMENTS }
-        : { columns: TYPES_OF_USER_CHARGE_COLUMNS, dataElementsByType: TYPES_OF_USER_CHARGE_DATA_ELEMENTS };
+    switch (policyExplorerCategoryId) {
+        case CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES:
+            return { columns: USER_CHARGES_COLUMNS, dataElementsByType: USER_CHARGES_DATA_ELEMENTS };
+        case CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN:
+            return { columns: USER_CHARGES_COLUMNS, dataElementsByType: USER_CHARGES_CHILDREN_DATA_ELEMENTS };
+        default:
+            return { columns: TYPES_OF_USER_CHARGE_COLUMNS, dataElementsByType: TYPES_OF_USER_CHARGE_DATA_ELEMENTS };
+    }
+}
+
+export function getTypesOfHealthCare(policyExplorerCategoryId: string): string[] {
+    return Object.keys(getTypeOfHealthCareTable(policyExplorerCategoryId).dataElementsByType);
 }
 
 export const TYPE_OF_HEALTH_CARE_HEADER_NAME = "Type of health care";
@@ -197,8 +246,10 @@ export class TableBuilderByTypeOfHealthcare implements TableBuilder {
         return [...currentRowsInTable, ...rows];
     }
 
-    static fillSubcategories(subcategoriesSelected: Maybe<string[]>): Id[] {
-        return Object.entries(USER_CHARGES_DATA_ELEMENTS).flatMap(([typeOfHealthCare, dataElementIds]) =>
+    static fillSubcategories(policyExplorerCategoryId: string, subcategoriesSelected: Maybe<string[]>): Id[] {
+        const { dataElementsByType } = getTypeOfHealthCareTable(policyExplorerCategoryId);
+
+        return Object.entries(dataElementsByType).flatMap(([typeOfHealthCare, dataElementIds]) =>
             subcategoriesSelected?.includes(typeOfHealthCare) ? dataElementIds : []
         );
     }
