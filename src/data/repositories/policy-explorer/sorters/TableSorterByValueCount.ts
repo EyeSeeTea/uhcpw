@@ -1,10 +1,12 @@
 import { PolicyExplorerCell, PolicyExplorerCellType } from "../../../../domain/entities/policy-explorer/PolicyExplorer";
+import { removeColumnsWithoutData } from "./removeColumnsWithoutData";
 import { TableSorter } from "./TableSorter";
 
 export class TableSorterByValueCount implements TableSorter {
-    constructor(private valueToExclude = "", private emptyValues: string[] = []) {}
+    constructor(private valueToExclude = "", private emptyValues: string[] = [], private valueWithoutData = "") {}
+
     cleanAndSort(columns: PolicyExplorerCell[], rows: PolicyExplorerCell[][]): PolicyExplorerCell[][] {
-        const sortedDataRows = rows.sort((rowA, rowB) => {
+        const sortedDataRows = [...rows].sort((rowA, rowB) => {
             const countryA = this.getCountryFromRow(rowA);
             const countryB = this.getCountryFromRow(rowB);
             const compareByCountry = countryA.localeCompare(countryB, "und", { sensitivity: "base" });
@@ -20,7 +22,11 @@ export class TableSorterByValueCount implements TableSorter {
             return valueCountDiff !== 0 ? valueCountDiff : compareByCountry;
         });
 
-        return [columns, ...sortedDataRows];
+        if (sortedDataRows.length === 0) return [columns];
+
+        const tableWithData = removeColumnsWithoutData(columns, sortedDataRows, this.valueWithoutData);
+
+        return [tableWithData.columns, ...tableWithData.rows];
     }
 
     private getValueCount(row: PolicyExplorerCell[]): number {
