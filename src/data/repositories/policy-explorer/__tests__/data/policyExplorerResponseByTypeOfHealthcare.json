@@ -46,7 +46,7 @@
                 },
                 {
                     "type": "HEADER",
-                    "value": "Primary care visits"
+                    "value": "Outpatient primary care visits"
                 },
                 {
                     "type": "DATA",
@@ -85,7 +85,7 @@
                 },
                 {
                     "type": "HEADER",
-                    "value": "Emergency care"
+                    "value": "Outpatient emergency visits"
                 },
                 {
                     "type": "DATA",

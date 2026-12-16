@@ -10,201 +10,72 @@ import { CATEGORY_BY_TYPE_OF_HEALTHCARE } from "../PolicyExplorerCategoryD2Repos
 import { Id } from "../../../../domain/entities/Ref";
 import { Maybe } from "../../../../types/utils";
 
-export type HealthCareType =
-    | "Primary care visits"
-    | "Outpatient specialist visits"
-    | "Emergency care"
-    | "Outpatient prescribed medicines"
-    | "Medical products"
-    | "Diagnostics tests"
-    | "Dental care visits"
-    | "Dental care treatment"
-    | "Inpatient care"
-    | "Inpatient medicines";
-
-export const TYPES_OF_HEALTH_CARE: HealthCareType[] = [
-    "Primary care visits",
+export const TYPES_OF_HEALTH_CARE = [
+    "Outpatient primary care visits",
     "Outpatient specialist visits",
-    "Emergency care",
+    "Psychotherapy visits",
+    "Outpatient emergency visits",
     "Outpatient prescribed medicines",
-    "Medical products",
-    "Diagnostics tests",
-    "Dental care visits",
+    "Medical products, until 2026",
+    "Medical products: glasses",
+    "Medical products: hearing aids",
+    "Medical products: NCDs, mobility and daily living",
+    "Diagnostic tests",
+    "Emergency dental care",
+    "Dental visits",
     "Dental care treatment",
     "Inpatient care",
     "Inpatient medicines",
-];
+] as const;
 
-type UserChargesColumn =
-    | "User charges apply"
-    | "Type of user charge"
-    | "Reduced user charges"
-    | "Exemptions from user charges"
-    | "Cap on user charges";
+type HealthCareType = typeof TYPES_OF_HEALTH_CARE[number];
 
-export const USER_CHARGE_BY_TYPE_OF_HEALTHCARE_COLUMNS_DATA_ELEMENT_SECTION_IDS: Record<UserChargesColumn, Id[]> = {
-    "User charges apply": [
-        "giUCPiCe745",
-        "SWX96A7gnpA",
-        "WTtArv6Xvsy",
-        "gMAYqfQ5xAD",
-        "VroSbngmebX",
-        "OjTsewAuevP",
-        "rZlHlitEiFp",
-        "RtLyOZpUtqO",
-        "TaS7d80ciTe",
-        "NJ8zBQdwnd2",
-    ],
-    "Type of user charge": [
-        "mTB12rvpJWd",
-        "wDQRlBezRAs",
-        "ibq7wtqnsns",
-        "EruJIoPKO1s",
-        "CpMWBaXJ91P",
-        "L2sCkhEbSfM",
-        "PUXn0hz2JFX",
-        "Py0PrMRPlUj",
-        "L6ly0Y1uCe2",
-        "KfHkuuRZdBh",
-    ],
-    "Reduced user charges": [
-        "b29bW9mc9C7",
-        "ZkElvtoVJSd",
-        "n8jFYyMKDaV",
-        "KBW3D8lOlpg",
-        "P7qWfL7oluy",
-        "NkHvpG471tm",
-        "lXBWfAv1EJE",
-        "Bwx3a0w5orN",
-        "syr5O2Mj2vL",
-        "lj174orsYYW",
-    ],
-    "Exemptions from user charges": [
-        "tu36CFgEoh8",
-        "zsiuJlUSvAW",
-        "SiNpgO1L5bG",
-        "a67cjmP423S",
-        "yhSc51DOubT",
-        "Cm6ngZTrVQR",
-        "M228fF4qKsx",
-        "KQVn9LNZPlq",
-        "Urb1llvnJV4",
-        "eRfuZtUFbPK",
-    ],
-    "Cap on user charges": [
-        "mSgmJhjn4Bi",
-        "o6d3FfwRVj7",
-        "sASANfdEGUR",
-        "sk9g2PsK7vD",
-        "olgegohqR8l",
-        "JLSGrrzqrW9",
-        "wZ9JynvumSQ",
-        "SINKYu3EMgX",
-        "Ai7ziQeOU53",
-        "Ut93noOXsdK",
-    ],
-};
+type DataElementsByTypeOfHealthCare = Readonly<Record<string, ReadonlyArray<Id>>>;
 
-export const USER_CHARGE_BY_TYPE_OF_HEALTHCARE_TYPE_OF_HEALTHCARE_VALUES_DATA_ELEMENT_SECTION_IDS: Record<
-    HealthCareType,
-    Id[]
-> = {
-    "Primary care visits": ["giUCPiCe745", "mTB12rvpJWd", "b29bW9mc9C7", "tu36CFgEoh8", "mSgmJhjn4Bi"],
+const USER_CHARGES_COLUMNS = [
+    "User charges apply",
+    "Type of user charge",
+    "Reduced user charges",
+    "Exemptions from user charges",
+    "Cap on user charges",
+] as const;
+
+// The data elements of each type of health care are in the same order as USER_CHARGES_COLUMNS
+const USER_CHARGES_DATA_ELEMENTS: Readonly<Record<HealthCareType, ReadonlyArray<Id>>> = {
+    "Outpatient primary care visits": ["giUCPiCe745", "mTB12rvpJWd", "b29bW9mc9C7", "tu36CFgEoh8", "mSgmJhjn4Bi"],
     "Outpatient specialist visits": ["SWX96A7gnpA", "wDQRlBezRAs", "ZkElvtoVJSd", "zsiuJlUSvAW", "o6d3FfwRVj7"],
-    "Emergency care": ["WTtArv6Xvsy", "ibq7wtqnsns", "n8jFYyMKDaV", "SiNpgO1L5bG", "sASANfdEGUR"],
+    "Psychotherapy visits": ["hCut2gWc5Gj", "u80Za5692rX", "yaIOVBGrDoR", "rjILnclRJtV", "CZ76Yru4mzb"],
+    "Outpatient emergency visits": ["WTtArv6Xvsy", "ibq7wtqnsns", "n8jFYyMKDaV", "SiNpgO1L5bG", "sASANfdEGUR"],
     "Outpatient prescribed medicines": ["gMAYqfQ5xAD", "EruJIoPKO1s", "KBW3D8lOlpg", "a67cjmP423S", "sk9g2PsK7vD"],
-    "Medical products": ["VroSbngmebX", "CpMWBaXJ91P", "P7qWfL7oluy", "yhSc51DOubT", "olgegohqR8l"],
-    "Diagnostics tests": ["OjTsewAuevP", "L2sCkhEbSfM", "NkHvpG471tm", "Cm6ngZTrVQR", "JLSGrrzqrW9"],
-    "Dental care visits": ["rZlHlitEiFp", "PUXn0hz2JFX", "lXBWfAv1EJE", "M228fF4qKsx", "wZ9JynvumSQ"],
+    "Medical products, until 2026": ["VroSbngmebX", "CpMWBaXJ91P", "P7qWfL7oluy", "yhSc51DOubT", "olgegohqR8l"],
+    "Medical products: glasses": ["ddRkluec5Qj", "rDcPbgIUSNj", "AbFKG8y9JzE", "H4zZZqbmUF3", "AnkoLFjR5Cg"],
+    "Medical products: hearing aids": ["pesmdX5K4Lw", "pEusgagy6cC", "t6rpK7WOAED", "JJDBpi9qZ9J", "YlHMKQDKaCc"],
+    "Medical products: NCDs, mobility and daily living": [
+        "h1mYn51rugT",
+        "GMptsUAqhWf",
+        "quwu3RrPyK0",
+        "IZdCWbCOHv6",
+        "URxke35Yy3C",
+    ],
+    "Diagnostic tests": ["OjTsewAuevP", "L2sCkhEbSfM", "NkHvpG471tm", "Cm6ngZTrVQR", "JLSGrrzqrW9"],
+    "Emergency dental care": ["uAFUY8ahyTr", "PxtuBbSjO8a", "CoU4SrXpmLj", "IG6aECmgZMU", "yyVQzK8BUd7"],
+    "Dental visits": ["rZlHlitEiFp", "PUXn0hz2JFX", "lXBWfAv1EJE", "M228fF4qKsx", "wZ9JynvumSQ"],
     "Dental care treatment": ["RtLyOZpUtqO", "Py0PrMRPlUj", "Bwx3a0w5orN", "KQVn9LNZPlq", "SINKYu3EMgX"],
     "Inpatient care": ["TaS7d80ciTe", "L6ly0Y1uCe2", "syr5O2Mj2vL", "Urb1llvnJV4", "Ai7ziQeOU53"],
     "Inpatient medicines": ["NJ8zBQdwnd2", "KfHkuuRZdBh", "lj174orsYYW", "eRfuZtUFbPK", "Ut93noOXsdK"],
 };
 
-type TypesOfUserChargeColumn =
-    | "Fixed co-payment"
-    | "Percentage co-payment"
-    | "Reference pricing"
-    | "Deductible"
-    | "Balance billing"
-    | "Extra billing/full price";
+const TYPES_OF_USER_CHARGE_COLUMNS = [
+    "Fixed co-payment",
+    "Percentage co-payment",
+    "Reference pricing",
+    "Deductible",
+    "Balance billing",
+    "Extra billing/full price",
+] as const;
 
-const TYPES_OF_USER_CHARGE_COLUMNS_DATA_ELEMENT_SECTION_IDS: Record<TypesOfUserChargeColumn, Id[]> = {
-    "Fixed co-payment": [
-        "EboejH0zPz9",
-        "oHXaoGjuNBz",
-        "NnTynkwUOLd",
-        "FPWimBd7wCe",
-        "SgGPLj9ftfg",
-        "KGrh7f4UdO2",
-        "zZ0IhJeGF3G",
-        "sAxdNOgcV3H",
-        "UfpRQ2Ijiyb",
-        "KR7sMncAKlz",
-    ],
-    "Percentage co-payment": [
-        "cBXErExkfsP",
-        "mXKLWeQblWM",
-        "AumlNzFYLzS",
-        "c6VoqBpnpxd",
-        "AA6Ye2mqJHR",
-        "jgb82HFCuoF",
-        "G68kPZZ43zG",
-        "rajdlRWxCX4",
-        "WdF9ezTBVNb",
-        "q5cIxEo3MPq",
-    ],
-    "Reference pricing": [
-        "uFiUQKJhltM",
-        "iho7qMihBEN",
-        "RnRU6QWQtFO",
-        "asegoCEvyrS",
-        "xmaBfCQrnvo",
-        "z21e4xo33Gq",
-        "MDvxRjDZvDj",
-        "eUtTI5WTx9F",
-        "BnI3YDe3flm",
-        "ZqAbKQHqhLR",
-    ],
-    Deductible: [
-        "xvfbvuNow1z",
-        "H2f0XhUerVj",
-        "y1ZQGX2JSfk",
-        "mik8Xg9vOeV",
-        "SAdCPb1pzvB",
-        "yACvBd3ApA0",
-        "U9QK3B63xKo",
-        "r0iKZc6gEdK",
-        "ccDqDzq4b0x",
-        "Dgg4Jc9U7Jn",
-    ],
-    "Balance billing": [
-        "BuXscQqeqt3",
-        "gxOwKGHM5uM",
-        "ZVvNouUFwSj",
-        "phzaWpXIfni",
-        "rRtvOQKWekP",
-        "bC0ASJpuYnX",
-        "VplpY1Yy1lR",
-        "GaGhir32y1U",
-        "u1Eguha8n2H",
-        "SUBFUbBNE8g",
-    ],
-    "Extra billing/full price": [
-        "AenLLMXSR2j",
-        "OVMONRywtGy",
-        "U3EM7x9wA7q",
-        "ngo9UfDawgI",
-        "ZhPZvGqaolU",
-        "cMmiVU55Byh",
-        "McgI8vrnFw6",
-        "DNTGpXo6buK",
-        "UUi5TUqljop",
-        "IpwrxmI5FU7",
-    ],
-};
-
-const TYPES_OF_USER_CHARGE_TYPE_OF_HEALTHCARE_VALUES_DATA_ELEMENT_SECTION_IDS: Record<HealthCareType, Id[]> = {
+// The data elements of each type of health care are in the same order as TYPES_OF_USER_CHARGE_COLUMNS
+const TYPES_OF_USER_CHARGE_DATA_ELEMENTS: DataElementsByTypeOfHealthCare = {
     "Primary care visits": ["EboejH0zPz9", "cBXErExkfsP", "uFiUQKJhltM", "xvfbvuNow1z", "BuXscQqeqt3", "AenLLMXSR2j"],
     "Outpatient specialist visits": [
         "oHXaoGjuNBz",
@@ -231,15 +102,22 @@ const TYPES_OF_USER_CHARGE_TYPE_OF_HEALTHCARE_VALUES_DATA_ELEMENT_SECTION_IDS: R
     "Inpatient medicines": ["KR7sMncAKlz", "q5cIxEo3MPq", "ZqAbKQHqhLR", "Dgg4Jc9U7Jn", "SUBFUbBNE8g", "IpwrxmI5FU7"],
 };
 
+type TypeOfHealthCareTable = Readonly<{
+    columns: ReadonlyArray<string>;
+    dataElementsByType: DataElementsByTypeOfHealthCare;
+}>;
+
+function getTypeOfHealthCareTable(policyExplorerCategoryId: string): TypeOfHealthCareTable {
+    return policyExplorerCategoryId === CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES
+        ? { columns: USER_CHARGES_COLUMNS, dataElementsByType: USER_CHARGES_DATA_ELEMENTS }
+        : { columns: TYPES_OF_USER_CHARGE_COLUMNS, dataElementsByType: TYPES_OF_USER_CHARGE_DATA_ELEMENTS };
+}
+
 export const TYPE_OF_HEALTH_CARE_HEADER_NAME = "Type of health care";
 
 export class TableBuilderByTypeOfHealthcare implements TableBuilder {
     buildColumns(params: { policyExplorerCategoryId: string }): PolicyExplorerCellHeader[] {
-        const { policyExplorerCategoryId } = params;
-        const columnsDataElementSectionIds =
-            policyExplorerCategoryId === CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES
-                ? USER_CHARGE_BY_TYPE_OF_HEALTHCARE_COLUMNS_DATA_ELEMENT_SECTION_IDS
-                : TYPES_OF_USER_CHARGE_COLUMNS_DATA_ELEMENT_SECTION_IDS;
+        const { columns } = getTypeOfHealthCareTable(params.policyExplorerCategoryId);
 
         const commonColumns: PolicyExplorerCellHeader[] = [
             { type: PolicyExplorerCellType.HEADER, value: COUNTRY_HEADER_NAME },
@@ -247,12 +125,10 @@ export class TableBuilderByTypeOfHealthcare implements TableBuilder {
             { type: PolicyExplorerCellType.HEADER, value: TYPE_OF_HEALTH_CARE_HEADER_NAME },
         ];
 
-        const restColumns = Object.entries(columnsDataElementSectionIds).map<PolicyExplorerCellHeader>(
-            ([columnName, _dataElementIds]) => ({
-                type: PolicyExplorerCellType.HEADER,
-                value: columnName,
-            })
-        );
+        const restColumns = columns.map<PolicyExplorerCellHeader>(columnName => ({
+            type: PolicyExplorerCellType.HEADER,
+            value: columnName,
+        }));
 
         return [...commonColumns, ...restColumns];
     }
@@ -276,19 +152,11 @@ export class TableBuilderByTypeOfHealthcare implements TableBuilder {
             currentRowsInTable,
         } = params;
 
-        const idsByTypeOfHealthcare =
-            policyExplorerCategoryId === CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES
-                ? USER_CHARGE_BY_TYPE_OF_HEALTHCARE_TYPE_OF_HEALTHCARE_VALUES_DATA_ELEMENT_SECTION_IDS
-                : TYPES_OF_USER_CHARGE_TYPE_OF_HEALTHCARE_VALUES_DATA_ELEMENT_SECTION_IDS;
+        const { dataElementsByType } = getTypeOfHealthCareTable(policyExplorerCategoryId);
 
-        const idsByColumn =
-            policyExplorerCategoryId === CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES
-                ? USER_CHARGE_BY_TYPE_OF_HEALTHCARE_COLUMNS_DATA_ELEMENT_SECTION_IDS
-                : TYPES_OF_USER_CHARGE_COLUMNS_DATA_ELEMENT_SECTION_IDS;
-
-        const rows = Object.entries(idsByTypeOfHealthcare).reduce(
-            (accRows: PolicyExplorerCell[][], [healthcareType, dataElementsSectionIdsInType]) => {
-                const healthCareSubcategorySelected = dataElementsSectionIdsInType.every(dataElement =>
+        const rows = Object.entries(dataElementsByType).reduce(
+            (accRows: PolicyExplorerCell[][], [healthcareType, dataElementIds]) => {
+                const healthCareSubcategorySelected = dataElementIds.every(dataElement =>
                     policyExplorerSubcategoriesIds.includes(dataElement)
                 );
 
@@ -309,12 +177,8 @@ export class TableBuilderByTypeOfHealthcare implements TableBuilder {
                               { type: PolicyExplorerCellType.HEADER, value: healthcareType },
                           ];
 
-                const restCellsInRow = Object.values(idsByColumn).map(dataElementsSectionIdsInColumn => {
-                    const dataElementsSectionId = dataElementsSectionIdsInColumn.find(item =>
-                        dataElementsSectionIdsInType.includes(item)
-                    );
-
-                    const dataValue = dataValuesByGroup.find(dv => dv.dataElement === dataElementsSectionId);
+                const restCellsInRow = dataElementIds.map(dataElementId => {
+                    const dataValue = dataValuesByGroup.find(dv => dv.dataElement === dataElementId);
                     return {
                         type: PolicyExplorerCellType.DATA,
                         value: dataValue?.value || EMPTY_DATA,
@@ -333,14 +197,9 @@ export class TableBuilderByTypeOfHealthcare implements TableBuilder {
         return [...currentRowsInTable, ...rows];
     }
 
-    static fillSubcategories(subcategoriesSelected: Maybe<string[]>) {
-        return Object.entries(
-            USER_CHARGE_BY_TYPE_OF_HEALTHCARE_TYPE_OF_HEALTHCARE_VALUES_DATA_ELEMENT_SECTION_IDS
-        ).reduce((accSubcategories, subcategories) => {
-            const [typeOfHealthCare, subcategoriesOfHealthCareIds] = subcategories;
-            return subcategoriesSelected?.includes(typeOfHealthCare)
-                ? [...accSubcategories, ...subcategoriesOfHealthCareIds]
-                : accSubcategories;
-        }, [] as string[]);
+    static fillSubcategories(subcategoriesSelected: Maybe<string[]>): Id[] {
+        return Object.entries(USER_CHARGES_DATA_ELEMENTS).flatMap(([typeOfHealthCare, dataElementIds]) =>
+            subcategoriesSelected?.includes(typeOfHealthCare) ? dataElementIds : []
+        );
     }
 }
