@@ -173,6 +173,18 @@ const sectionsList = [
     CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID,
 ];
 
+const CATEGORIES_ORDER = [
+    DATASET_POPULATION_COVERAGE_CATEGORY,
+    DATASET_SERVICE_COVERAGE_CATEGORY,
+    DATASET_USER_CHARGES_COPAYMENTS_CATEGORY,
+    USER_CHARGES_BY_TYPE_OF_CARE_CATEGORY_GROUP_ID,
+    DATASET_VOLUNTARY_HEALTH_INSURANCE_CATEGORY,
+    CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID,
+    MAIN_GAPS_IN_COVERAGE_CATEGORY_ID,
+    COVERAGE_POLICY_FOR_CHILDREN_CATEGORY_ID,
+    COMPARATIVE_POLICY_CHARTS_CATEGORY_GROUP_ID,
+];
+
 const selectCategoryInfoDataElements: InfoBoxDataElements = {
     title: "yEaMMB7MXqI",
     text: "SAzOXqrxWfI",
@@ -319,7 +331,7 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
             infoNotes
         );
 
-        return [
+        const categories: PolicyExplorerCategory[] = [
             comparativePolicyChartsCategory,
             ...dataSetSections
                 .filter(({ id }) => CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID !== id)
@@ -349,6 +361,8 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
             ...categoriesWithoutDataSetSection,
             changesInCoveragePolicyMergedCategory,
         ];
+
+        return _.sortBy(categories, ({ id }) => CATEGORIES_ORDER.indexOf(id));
     }
 
     private getUserChargesByTypeOfCareCategories(

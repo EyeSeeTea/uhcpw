@@ -8,7 +8,6 @@ import infoNotes from "./data/infoNotes.json";
 import dataElementsNotes from "./data/dataElementsNotes.json";
 import optionSetsAreaType from "./data/optionSetsAreaType.json";
 import { PolicyExplorerCategoryD2Repository } from "../PolicyExplorerCategoryD2Repository";
-import { PolicyExplorerCategory } from "../../../../domain/entities/policy-explorer/PolicyExplorerCategory";
 
 const mockWebServer = new MockWebServer();
 const instance = new Instance({ url: "/" });
@@ -24,6 +23,21 @@ const dataSetWithoutMainGapsSection = {
                 givenASection("uG2PbDfOc0w", "Population coverage", "eSyCsKNBnD2", "gaps_pop_cover_info"),
                 givenASection("W4CqlzcDPB1", "Service coverage", "iAgF9SHMfcB", "gaps_service_cover"),
                 givenASection("mCMVwmnGWJF", "User charges (co-payments)", "e8wFwCV7zsz", "user_charges_main_gaps"),
+            ],
+        },
+    ],
+};
+
+const dataSetWithUnorderedSections = {
+    dataSets: [
+        {
+            sections: [
+                givenASection("Dg4b8bTfEIr", "Changes in coverage policy", "", ""),
+                givenASection("uImM4yTeeV3", "Voluntary health insurance", "", ""),
+                givenASection("u800TAhsIBY", "User charges (co-payments) by type of care", "", ""),
+                givenASection("mCMVwmnGWJF", "User charges (co-payments)", "", ""),
+                givenASection("W4CqlzcDPB1", "Service coverage", "", ""),
+                givenASection("uG2PbDfOc0w", "Population coverage", "", ""),
             ],
         },
     ],
@@ -81,14 +95,26 @@ describe("Policy explorer category repository", () => {
     afterEach(() => mockWebServer.resetHandlers());
     afterAll(() => mockWebServer.close());
 
-    it("should return a expected categories", async () => {
-        givenADataSet();
+    it("should return the categories in the order of the menu", async () => {
+        givenADataSet({
+            dataSet: dataSetWithUnorderedSections,
+            program: programWithChildrenSection,
+            event: eventWithChildrenLabels,
+        });
 
         const response = await policyExplorerCategoryRepository.getAll().runAsync();
 
-        const category = response.data?.[0];
-
-        verifyCategory(category);
+        expect(response.data?.map(({ name }) => name)).toEqual([
+            "Population coverage",
+            "Service coverage",
+            "User charges (co-payments)",
+            "User charges (co-payments) by type of care",
+            "Voluntary health insurance",
+            "Changes in coverage policy",
+            "Main gaps in coverage",
+            "Coverage policy for children",
+            "Comparative policy charts",
+        ]);
     });
 
     it("should request to expected endpoints", async () => {
@@ -160,16 +186,6 @@ describe("Policy explorer category repository", () => {
         });
     });
 });
-
-function verifyCategory(category?: PolicyExplorerCategory) {
-    if (!category) fail("Category is undefined");
-    expect(category.id).toBe("COMPARATIVE_POLICY_CHARTS_CATEGORY_GROUP_ID");
-    expect(category.name).toBe("Comparative policy charts");
-    // TODO: /api/events mockup overlap between event infos and event programs
-    // expect(category.description).toBe(
-    //     "This section focuses on the basis for entitlement to publicly financed health care. It describes the basis for entitlement; entitlements for refugees, asylum seekers and undocumented migrants; and the groups of people who lack coverage and their entitlements."
-    // );
-}
 
 export {};
 
