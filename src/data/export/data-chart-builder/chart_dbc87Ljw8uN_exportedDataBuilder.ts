@@ -5,6 +5,7 @@ import {
 } from "../../repositories/indicator-explorer/utils/sortColumnsAndDataRows";
 import { Tab, TabsWithStringOrNumbers } from "../exportToCSV";
 import { getTabsWithChartData } from "./getTabsWithChartData";
+import { getTabsWithOneCountryPerRow } from "./getTabsWithOneCountryPerRow";
 
 const SORTED_PARAMETERS = ["Further impoverished", "Impoverished"];
 const HEADER_DATA_PARAM_NAME = PARAMETER_COLUMN;
@@ -15,7 +16,7 @@ export const chart_dbc87Ljw8uN_exportedDataBuilder: (
     chartName: string,
     orgUnits: D2OrgUnit[]
 ) => TabsWithStringOrNumbers[] = (tabs, chartName, orgUnits) => {
-    return getTabsWithChartData(tabs, {
+    const tabsWithOneCountryPerColumn = getTabsWithChartData(tabs, {
         chartName,
         headerDataParamName: HEADER_DATA_PARAM_NAME,
         headersBase: HEADERS_BASE,
@@ -24,4 +25,6 @@ export const chart_dbc87Ljw8uN_exportedDataBuilder: (
         hasCountryCodeRow: true,
         orgUnits,
     });
+
+    return getTabsWithOneCountryPerRow(tabsWithOneCountryPerColumn);
 };

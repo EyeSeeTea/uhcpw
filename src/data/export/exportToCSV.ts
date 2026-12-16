@@ -190,7 +190,19 @@ export const exportToCSVWithStyles = async (tabs: Tab[], fileName: string) => {
     FileSaver.saveAs(data, fileName + fileExtension);
 };
 
-const CHARTS_WITHOUT_COLUMN_LIMIT = ["kIpnMBaBvZ9", "mUjcWO90CRr", "fnOIi0bdISn", "eEKRLRR4mDk"];
+const CHARTS_WITHOUT_COLUMN_LIMIT = [
+    "kIpnMBaBvZ9",
+    "mUjcWO90CRr",
+    "fnOIi0bdISn",
+    "eEKRLRR4mDk",
+    "NOukqSxCI63",
+    "dbc87Ljw8uN",
+    "GimM6ANOKhd",
+    "WDUV9ZrJiNC",
+    "VB7bdJ8ZXya",
+    "mcNfvQaVbfy",
+    "DefU3mkASo6",
+];
 
 export const exportToCSVIncludingChart = async (params: {
     chartId: string;
