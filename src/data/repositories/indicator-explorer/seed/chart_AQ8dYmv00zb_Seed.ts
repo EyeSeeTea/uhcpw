@@ -9,4 +9,5 @@ export const chart_AQ8dYmv00zb_Seed: VisualizationExtra = {
     isYearSingleSelection: true,
     hasEURegion: true,
     isOrgUnitRegions: true,
+    showIndicatorsInColumnsInDownloadFile: true,
 };

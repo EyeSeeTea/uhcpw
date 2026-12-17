@@ -16,6 +16,7 @@ import {
     setWidth,
 } from "./utils";
 import { DATA_TAB_NAME, NOTES_TAB_NAME } from "../repositories/indicator-explorer/AnalyticsD2Repository";
+import { COUNTRY_YEAR_COLUMN } from "../repositories/indicator-explorer/utils/sortColumnsAndDataRows";
 
 const fileType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8";
 const fileExtension = ".xlsx";
@@ -64,10 +65,19 @@ async function exportToCSVAsync(tabs: TabsWithStringOrNumbers[], fileName: strin
             // skipFirstRow: row 1 is the chart title
             applyAutoWidthsToXlsxPopulateSheet(sheet, tab.data, { skipFirstRow: true });
             sheet.cell("A1").style({ bold: true });
+            mergeCountryYearHeader(sheet, tab.data);
         }
     });
     const blob = await workbook.outputAsync();
     FileSaver.saveAs(new Blob([blob], { type: fileType }), fileName + fileExtension);
+}
+
+// Same header as in the Excel templates: one "Country Year" over the country name and the country code columns
+function mergeCountryYearHeader(sheet: XlsxPopulate.Sheet, data: TabsWithStringOrNumbers["data"]): void {
+    const [firstHeader, secondHeader] = data[1] ?? [];
+    if (firstHeader === COUNTRY_YEAR_COLUMN && secondHeader === COUNTRY_YEAR_COLUMN) {
+        sheet.range("A2:B2").merged(true);
+    }
 }
 
 // Pivot output from pivotToCombinedMatrix: [Country, Abbreviation, Year, Abbreviation+Year, ...indicators].
