@@ -6,6 +6,7 @@ import {
 import { Tab, TabsWithStringOrNumbers } from "../exportToCSV";
 import { sumByKey, toPercentage, toSafeNumber } from "../utils";
 import { getTabsWithChartData } from "./getTabsWithChartData";
+import { getTabsWithOneCountryPerRow } from "./getTabsWithOneCountryPerRow";
 
 const SORTED_PARAMETERS = [
     "Further impoverished",
@@ -33,7 +34,7 @@ export const chart_DefU3mkASo6_exportedDataBuilder: (
 
     const dataTab = tabsWithChartData.find(tab => tab.name === DATA_TAB_NAME);
 
-    return tabs.map((tab): TabsWithStringOrNumbers => {
+    const tabsWithOneCountryPerColumn = tabs.map((tab): TabsWithStringOrNumbers => {
         if (tab.name === DATA_TAB_NAME && dataTab?.data) {
             return {
                 name: DATA_TAB_NAME,
@@ -42,6 +43,8 @@ export const chart_DefU3mkASo6_exportedDataBuilder: (
         }
         return tab;
     });
+
+    return getTabsWithOneCountryPerRow(tabsWithOneCountryPerColumn);
 };
 
 function appendNormalizedRows(data: (string | number | null)[][]): (string | number | null)[][] {

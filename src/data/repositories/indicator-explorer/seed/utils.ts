@@ -24,6 +24,9 @@ export const sortedSubcategoryNames: SortedSubcategoryNames = {
     comparative: "Comparative",
 };
 
+// Last row that the chart reads in the Excel templates with one country per row
+export const LAST_COUNTRY_ROW_IN_TEMPLATE = 105;
+
 export const sortedCharts: string[] = [
     // Household spending on health (survey data) - country level
     "pWFRTFfh5mA",

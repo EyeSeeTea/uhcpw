@@ -11,4 +11,5 @@ export const chart_GNUHM5lQMTp_Seed: VisualizationExtra = {
     isYearSingleSelection: true,
     includeLatestCOVID19: true,
     includeLatestAvailableYear: true,
+    showIndicatorsInColumnsInDownloadFile: true,
 };
