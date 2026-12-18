@@ -1,6 +1,8 @@
 .reference-content {
+    /* Space above and below the A-Z bar: 29px, or the banner padding where that is larger (48px up to 960px). */
+    --reference-filter-bar-spacing: max(29px, var(--page-banner-padding-block));
     /* Start below the portion of the search bar that overlaps the content. */
-    padding: calc(var(--page-banner-search-offset) + var(--page-banner-padding-block)) 64px 80px;
+    padding: calc(var(--page-banner-search-offset) + var(--reference-filter-bar-spacing)) 64px 80px;
     /* Align with the visible hamburger icon inside the 40px toolbar inset. */
     padding-inline-end: 52px;
     font-size: var(--font-size-sm);
@@ -26,7 +28,7 @@
 }
 
 .reference-filter-bar {
-    margin-block-end: var(--page-banner-padding-block);
+    margin-block-end: var(--reference-filter-bar-spacing);
 }
 
 .reference-filter-bar .reference-alphabet {
