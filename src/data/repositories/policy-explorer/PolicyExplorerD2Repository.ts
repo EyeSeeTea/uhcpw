@@ -24,7 +24,6 @@ import {
     CATEGORY_BY_TYPE_OF_HEALTHCARE,
     CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID,
     DATASET_ENTITLEMENTS_FOR_UNDOCUMENTED_CATEGORY,
-    PROGRAM_DATA_ELEMENT_CODE_SUBSTITUTIONS,
 } from "./PolicyExplorerCategoryD2Repository";
 import { TableBuilderByTypeOfHealthcare } from "./builders/TableBuilderByTypeOfHealthcare";
 import { Id } from "../../../domain/entities/Ref";
@@ -32,7 +31,6 @@ import { Country } from "../../../domain/entities/Country";
 import { FEDERACIJA_BOSNE_I_HERCEGOVINE, REPUBLICA_SERPSKA } from "../countries/CountryD2Repository";
 import { PolicyExplorerSelectableCategory } from "../../../domain/entities/policy-explorer/PolicyExplorerCategory";
 import { generate } from "../../../domain/usecases/utils/generateYears";
-import { DataElementSubstitutor } from "./builders/DataElementSubstitutor";
 import { TableBuilderCoveredHealthcareByType } from "./builders/TableBuilderCoveredHealthcareByType";
 import { getTableSorter } from "./sorters/TableSorter";
 import { getTableLegends, getTabType, mapCellToExportedValue } from "./utils";
@@ -59,7 +57,8 @@ const FILE_NAME = "PolicyExplorer";
 
 export const categoriesNameWithLessThan31Chars: Record<string, string> = {
     Dg4b8bTfEIr: "Changes in coverage policy",
-    u800TAhsIBY: "User charges by care",
+    u800TAhsIBY: "User charges by care - General",
+    nJUlPdhy2FE: "User charges by care - Children",
     e6cfI6vWYEF: "Main gaps in financed coverage",
     u800TAhsIBY_Cat: "User charges by care (chart)",
     Nx6S3aQkvWe: "Entitlements for undocumented",
@@ -68,18 +67,6 @@ export const categoriesNameWithLessThan31Chars: Record<string, string> = {
 export const REFERENCES_TAB_NAME = "References";
 export const GENERAL_INFOMRATION_TAB_NAME = "General information";
 export const DATE_OF_DOWNLOAD = "Date of download:";
-
-const sortedPolicyExplorerCategoriesToDownload: Record<string, Id> = {
-    populationCoverage: "uG2PbDfOc0w",
-    entitlementsForUndocumented: "Nx6S3aQkvWe",
-    serviceCoverage: "W4CqlzcDPB1",
-    userCharges: "mCMVwmnGWJF",
-    userChargesByHealthCare: "u800TAhsIBY",
-    userChargesApplyByHealthCare: "u800TAhsIBY_Cat",
-    voluntaryHealthInsurance: "uImM4yTeeV3",
-    mainGapsInFinancedCoverage: "e6cfI6vWYEF",
-    changesInCoveragePolicy: "Dg4b8bTfEIr",
-};
 
 const REFERENCES_REGEX = /\[.*?\]: <\/> ".*?"/g;
 const REGEX_INSIDE_PARENTHESIS = /BIH \(([^)]+)\)/;
@@ -192,12 +179,10 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
         policyExplorer: PolicyExplorer,
         fileName?: string
     ): FutureData<void> {
-        const sortedCategoriesToDownload = Object.keys(policyExplorer.tables).sort((categoryIdA, categoryIdB) => {
-            return (
-                Object.values(sortedPolicyExplorerCategoriesToDownload).indexOf(categoryIdA) -
-                Object.values(sortedPolicyExplorerCategoriesToDownload).indexOf(categoryIdB)
-            );
-        });
+        // The categories are in the order of the menu
+        const sortedCategoriesToDownload = _.sortBy(Object.keys(policyExplorer.tables), categoryId =>
+            categories.findIndex(({ id }) => id === categoryId)
+        );
         const generalInformationTab = this.getGeneralInformationTab(policyExplorer.generalInfo);
         const referencesTab = this.getReferencesTab(policyExplorer.references);
 
@@ -411,23 +396,10 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
             lastAvailableYearByCountry,
         } = params;
 
-        const deSubstitutor = dataSet
-            ? new DataElementSubstitutor(dataSet.sections, PROGRAM_DATA_ELEMENT_CODE_SUBSTITUTIONS)
-            : undefined;
-        const substitutedDataSet =
-            deSubstitutor && dataSet
-                ? {
-                      ...dataSet,
-                      sections: dataSet.sections.map(section => ({
-                          ...section,
-                          dataElements: deSubstitutor.substituteSource(section.dataElements),
-                      })),
-                  }
-                : dataSet;
-
         const hasToFillSubcategories = Object.keys(policyExplorerCategories).some(categoryId =>
             [
                 CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES,
+                CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN,
                 CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_APPLY,
                 DATASET_ENTITLEMENTS_FOR_UNDOCUMENTED_CATEGORY,
             ].includes(categoryId)
@@ -519,7 +491,7 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
                             orgUnitName: orgUnitNameInCell,
                             period,
                             references: areMarkdownReferences ? references : "",
-                            dataSet: substitutedDataSet,
+                            programCategories,
                             sortByMonth: policyExplorerCategoryId === CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID,
                         });
                     },
@@ -553,9 +525,11 @@ export class PolicyExplorerD2Repository implements PolicyExplorerRepository {
         return Object.keys(policyExplorerCategories).reduce((acc, categoryId) => {
             switch (categoryId) {
                 case CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES:
+                case CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN:
                     return {
                         ...acc,
                         [categoryId]: TableBuilderByTypeOfHealthcare.fillSubcategories(
+                            categoryId,
                             policyExplorerCategories[categoryId]
                         ),
                     };

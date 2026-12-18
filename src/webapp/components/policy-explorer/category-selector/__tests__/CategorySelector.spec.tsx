@@ -72,6 +72,21 @@ const categoryOptions: CategoryOption[] = [
     },
 ];
 
+const userChargesByTypeOfCareGroup: CategoryOption = {
+    type: "group",
+    text: "User charges (co-payments) by type of care",
+    categories: [
+        {
+            type: "selectable",
+            value: "nJUlPdhy2FE",
+            text: "User charges by type of care: Children",
+            textInGroup: "Children",
+            subcategories: [{ value: "Dental visits for children", text: "Dental visits for children" }],
+            description: "",
+        },
+    ],
+};
+
 /**
  *  Expected tree:
  *
@@ -141,11 +156,32 @@ describe("Given CategorySelector component", () => {
             await selectCategoryByName(firstCategoryName);
             await selectCategoryByName(secondCategoryName);
 
-            userEvent.keyboard("{Escape}");
+            await userEvent.keyboard("{Escape}");
 
             await verifyChip(firstCategoryName);
             await verifyChip(secondCategoryName);
         });
+        it("Then should show the short name of a category inside its group and the full name in the chip", async () => {
+            renderComponent([userChargesByTypeOfCareGroup]);
+            await focusComponent();
+            await userEvent.click(screen.getByText(userChargesByTypeOfCareGroup.text));
+
+            await selectCategoryByName("Children");
+            await userEvent.keyboard("{Escape}");
+
+            await verifyChip("User charges by type of care: Children");
+        });
+
+        it("Then should find the categories of a group when searching the name of the group", async () => {
+            renderComponent([userChargesByTypeOfCareGroup, ...categoryOptions]);
+            await focusComponent();
+
+            await search("(co-payments) by type of care");
+
+            await waitFor(() => expect(screen.queryByText("Voluntary Health Insurance")).not.toBeInTheDocument());
+            expect(screen.getByText(userChargesByTypeOfCareGroup.text)).toBeInTheDocument();
+        });
+
         describe("When using select all and clear all options", () => {
             it("Then should show select all button and clear all button in dropdown menu", async () => {
                 renderComponent();
@@ -188,7 +224,7 @@ async function verifyChip(name: string) {
 
 async function search(name: string) {
     const searchBox = await screen.findByRole("searchbox");
-    userEvent.type(searchBox, name);
+    await userEvent.type(searchBox, name);
 }
 
 async function selectCategoryByName(name: string) {
@@ -207,11 +243,11 @@ async function focusComponent() {
     return userEvent.click(autocompleteInput);
 }
 
-function renderComponent() {
-    customRender(<CategorySelectorContainer />);
+function renderComponent(options: CategoryOption[] = categoryOptions) {
+    customRender(<CategorySelectorContainer options={options} />);
 }
 
-function CategorySelectorContainer() {
+function CategorySelectorContainer({ options }: { options: CategoryOption[] }) {
     const [selectedCategoriesWithSubcategories, setSelectedCategoriesWithSubcategories] =
         React.useState<Record<string, string[]>>();
 
@@ -221,7 +257,7 @@ function CategorySelectorContainer() {
 
     return (
         <CategorySelector
-            categoryOptions={categoryOptions}
+            categoryOptions={options}
             selectedCategoriesWithSubcategories={selectedCategoriesWithSubcategories}
             onSelect={handleSelectedChange}
             label="Category"

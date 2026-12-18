@@ -31,7 +31,7 @@ export interface TableBuilder {
         orgUnitName: string;
         period?: string;
         references: string;
-        dataSet?: D2DataSet;
+        programCategories?: PolicyExplorerSelectableCategory[];
         sortByMonth?: boolean;
     }): PolicyExplorerCell[][];
 }
@@ -39,6 +39,7 @@ export interface TableBuilder {
 export function getTableBuilder(policyExplorerCategoryId: string): TableBuilder {
     switch (policyExplorerCategoryId) {
         case CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES:
+        case CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN:
         case CATEGORY_BY_TYPE_OF_HEALTHCARE.TYPES_OF_USER_CHARGES:
             return new TableBuilderByTypeOfHealthcare();
         case CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID:

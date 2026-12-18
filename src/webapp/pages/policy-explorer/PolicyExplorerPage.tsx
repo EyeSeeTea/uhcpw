@@ -10,6 +10,7 @@ import _ from "lodash";
 import i18n from "../../../locales";
 import { Layout } from "../../components/layout/Layout";
 import { ExplorerTitle } from "../../components/explorer-title/ExplorerTitle";
+import { replaceOldTypesOfHealthCare } from "./renamedTypesOfHealthCare";
 import { usePolicyExplorer } from "./usePolicyExplorer";
 import { PolicyExplorerFilters } from "../../components/policy-explorer/PolicyExplorerFilters";
 import { EmptyContent } from "../../components/empty-content/EmptyContent";
@@ -46,7 +47,7 @@ export const PolicyExplorerPage: React.FC<{ searchParams?: string }> = React.mem
         const category = paramsCategory ? (JSON.parse(paramsCategory) as Record<string, string[]>) : undefined;
 
         return {
-            category: category ? category : undefined,
+            category: category ? replaceOldTypesOfHealthCare(category) : undefined,
             country: country ? country.split(",") : undefined,
             year: year ? year.split(",") : undefined,
         };

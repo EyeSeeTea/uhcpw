@@ -33,6 +33,11 @@ interface PolicyExplorerTableProps {
     hasMoreThanOneCountry: boolean;
 }
 
+const USER_CHARGES_BY_TYPE_OF_CARE_CATEGORIES_IDS = [
+    CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES,
+    CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES_CHILDREN,
+];
+
 const CELLS_WIDTH_CATEGORY_BY_TYPE_OF_HEALTHCARE = {
     country: 10,
     year: 10,
@@ -112,7 +117,7 @@ export const PolicyExplorerTable = React.memo(
                 const columnName = _.camelCase(rows?.[0]?.[columnIndex]?.value);
 
                 if (
-                    category.value === CATEGORY_BY_TYPE_OF_HEALTHCARE.USER_CHARGES &&
+                    USER_CHARGES_BY_TYPE_OF_CARE_CATEGORIES_IDS.includes(category.value) &&
                     columnName &&
                     columnName in CELLS_WIDTH_CATEGORY_BY_TYPE_OF_HEALTHCARE
                 ) {
