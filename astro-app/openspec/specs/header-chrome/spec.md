@@ -13,7 +13,7 @@ The Header SHALL display the WHO logo and the UHC Data Portal logo. Both logos S
 - **THEN** both logos remain visible (WHO logo at reduced size)
 
 ### Requirement: Header displays top bar with office title and reference links
-The Header SHALL display a gradient top bar containing the office title "WHO Barcelona Office for Health Systems Financing" (white text, 16px) on the left and "Abbreviations", "Glossary", and "Methods" links in that order (black text) on the right. The Methods link SHALL point to the Astro `/methods` page under the configured base path. The Abbreviations and Glossary links SHALL open the corresponding PDFs in new tabs. The top toolbar SHALL use asymmetric horizontal padding: `64px` on the left and `60px` on the right, matching the SPA's `theme.spacing(8)` / `theme.spacing(7.5)`.
+The Header SHALL display a gradient top bar containing the office title "WHO Barcelona Office for Health Systems Financing" (white text, 16px) on the left and "Abbreviations", "Glossary", and "Methods" links in that order (black text) on the right. The Methods link SHALL point to the Astro `/methods` page under the configured base path. The Abbreviations and Glossary links SHALL point to the Astro `/abbreviations` and `/glossary` pages, using the configured base path. The top toolbar SHALL use asymmetric horizontal padding: `64px` on the left and `60px` on the right, matching the SPA's `theme.spacing(8)` / `theme.spacing(7.5)`.
 
 #### Scenario: Top bar renders with title and links
 - **WHEN** the Header renders on a desktop viewport

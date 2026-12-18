@@ -2,12 +2,9 @@ export type GeneralContent = {
     footer: FooterContent;
     aboutUs: AboutUsContent;
     cookies: CookiesDisclaimerContent;
-    abbreviations?: FileUrl;
-    glossary?: FileUrl;
+    glossary: Readonly<{ expandLabel: string; collapseLabel: string }>;
     regionalPageMobilePopUp: RegionalPageMobilePopUpContent;
 };
-
-type FileUrl = { url: string | undefined };
 
 export type RegionalPageMobilePopUpContent = {
     disclaimer: string;

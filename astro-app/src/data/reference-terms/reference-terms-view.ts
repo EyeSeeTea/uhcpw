@@ -55,6 +55,17 @@ function startWithUpperCase(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// Relative desktop column widths by category code: General has the longest meanings and Languages the shortest
+const abbreviationColumnWeights: Record<string, number> = { GENERAL: 1.5, LANGUAGE: 0.5 };
+
+export function abbreviationColumnTemplate(categoryCodes: string[], columnCount: number): string {
+    return Array.from({ length: columnCount }, (_, index) => {
+        const code = categoryCodes[index];
+        const weight = (code && abbreviationColumnWeights[code]) ?? 1;
+        return `minmax(0, ${weight}fr)`;
+    }).join(" ");
+}
+
 export function buildAbbreviationGroups({ entries, categories }: Abbreviations) {
     const grouped = categories
         .map(category => ({

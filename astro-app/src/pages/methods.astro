@@ -4,14 +4,14 @@ import { getMethodsPageData } from "@/data/methods/methods-data";
 import { renderMarkdown } from "@/lib/markdown";
 import { getSeoConfigForAstroRoute } from "@/lib/seo";
 import { YouTubeLinkDialog } from "@/islands/common/YouTubeLinkDialog";
-import { resolveGeneralContentUrls } from "@/data/general-content";
+import { href } from "@/lib/href";
 import PageBanner from "@/components/layout/PageBanner.astro";
 import mapBackgroundUrl from "@/assets/map-background.jpg?url";
 
 const { methods, generalContent } = await getMethodsPageData();
 
-const { abbreviationsUrl, glossaryUrl } = resolveGeneralContentUrls(generalContent);
 const seo = getSeoConfigForAstroRoute(Astro.url.pathname);
+
 
 const gridRows = Math.ceil(methods.length / 2);
 ---
@@ -41,8 +41,8 @@ const gridRows = Math.ceil(methods.length / 2);
             ))}
 
             <div class="download-links" aria-label="Download links">
-                <a class="download-link" href={abbreviationsUrl} target="_blank" rel="noopener noreferrer">Abbreviations</a>
-                <a class="download-link" href={glossaryUrl} target="_blank" rel="noopener noreferrer">Glossary</a>
+                <a class="download-link" href={href("/abbreviations")}>Abbreviations</a>
+                <a class="download-link" href={href("/glossary")}>Glossary</a>
             </div>
         </div>
     </div>
