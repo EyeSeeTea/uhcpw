@@ -257,10 +257,22 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
         }));
     }
 
+    private getSubcategoriesOrder(
+        sectionDataElements: { id: string; code: string }[],
+        sectionsEvent: Maybe<D2Event>
+    ): Maybe<string[]> {
+        const orderDataElement = sectionDataElements.find(({ code }) => code?.endsWith("_Order"));
+
+        return sectionsEvent?.dataValues
+            .find(({ dataElement }) => dataElement === orderDataElement?.id)
+            ?.value.split(";");
+    }
+
     private sortSubcategories(
         sectionDataElements: { id: string; code: string }[],
         sectionsEvent: D2Event | undefined,
-        dataSetDataElements: { id: string; code: string }[]
+        dataSetDataElements: { id: string; code: string }[],
+        order: string[]
     ): PolicyExplorerSubcategory[] {
         const subcategories = _(sectionsEvent?.dataValues)
             .map(subcategory => {
@@ -273,19 +285,13 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
             .compact()
             .value();
 
-        // Find the order object and extract the order
-        const orderArray = subcategories?.find(subcategorie => subcategorie.code?.endsWith("_Order"))?.name.split(";");
-        if (!orderArray) {
-            throw new Error("Order object not found");
-        }
-
         // Sort the data according to the custom order
         const sortedSubcategories = _(subcategories)
             .filter(subcategory => !subcategory.code?.endsWith("_Order")) // Exclude sectionData ending with "_Order"
             .sortBy(subcategory => {
                 const match = subcategory.code?.match(/_([A-Z])_/);
                 if (match && match[1]) {
-                    return orderArray.indexOf(match[1]);
+                    return order.indexOf(match[1]);
                 }
                 return Number.MAX_SAFE_INTEGER; // Place objects without a match at the end
             })
@@ -335,7 +341,7 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
             comparativePolicyChartsCategory,
             ...dataSetSections
                 .filter(({ id }) => CHANGES_IN_COVERAGE_POLICY_CATEGORY_ID !== id)
-                .map((section): PolicyExplorerCategory => {
+                .flatMap((section): PolicyExplorerCategory[] => {
                     const notes = infoNotes[section.id] || "";
 
                     // To prevent fallback on dataSet if section is not in program
@@ -349,13 +355,23 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
                             id: CATEGORY_DATASET_TO_PROGRAM[section.id as keyof typeof CATEGORY_DATASET_TO_PROGRAM],
                         }) || sectionFallback;
 
-                    return {
-                        id: section.id,
-                        name: displayName.replace("Policy Explorer - ", ""),
-                        subcategories: this.sortSubcategories(dataElements, sectionsEvent, section.dataElements),
-                        description: notes,
-                        type: "selectable",
-                    };
+                    const order = this.getSubcategoriesOrder(dataElements, sectionsEvent);
+                    if (!order) return [];
+
+                    return [
+                        {
+                            id: section.id,
+                            name: displayName.replace("Policy Explorer - ", ""),
+                            subcategories: this.sortSubcategories(
+                                dataElements,
+                                sectionsEvent,
+                                section.dataElements,
+                                order
+                            ),
+                            description: notes,
+                            type: "selectable",
+                        },
+                    ];
                 }),
             ...this.getUserChargesByTypeOfCareCategories(dataSet, infoNotes),
             ...categoriesWithoutDataSetSection,
@@ -401,6 +417,9 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
             const programSection = programSections.find(section => section.id === programSectionId);
             if (!programSection) return [];
 
+            const order = this.getSubcategoriesOrder(programSection.dataElements, sectionsEvent);
+            if (!order) return [];
+
             return [
                 {
                     id,
@@ -408,7 +427,8 @@ export class PolicyExplorerCategoryD2Repository implements PolicyExplorerCategor
                     subcategories: this.sortSubcategories(
                         programSection.dataElements,
                         sectionsEvent,
-                        dataSetDataElements
+                        dataSetDataElements,
+                        order
                     ),
                     description: infoNotes[id] || "",
                     type: "selectable",

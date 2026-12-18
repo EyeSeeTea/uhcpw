@@ -90,6 +90,18 @@ const eventWithChildrenLabels = {
     })),
 };
 
+const CATEGORY_NAMES_IN_MENU_ORDER = [
+    "Population coverage",
+    "Service coverage",
+    "User charges (co-payments)",
+    "User charges (co-payments) by type of care",
+    "Voluntary health insurance",
+    "Changes in coverage policy",
+    "Main gaps in coverage",
+    "Coverage policy for children",
+    "Comparative policy charts",
+];
+
 describe("Policy explorer category repository", () => {
     beforeAll(() => mockWebServer.start());
     afterEach(() => mockWebServer.resetHandlers());
@@ -104,17 +116,28 @@ describe("Policy explorer category repository", () => {
 
         const response = await policyExplorerCategoryRepository.getAll().runAsync();
 
-        expect(response.data?.map(({ name }) => name)).toEqual([
-            "Population coverage",
-            "Service coverage",
-            "User charges (co-payments)",
-            "User charges (co-payments) by type of care",
-            "Voluntary health insurance",
-            "Changes in coverage policy",
-            "Main gaps in coverage",
-            "Coverage policy for children",
-            "Comparative policy charts",
-        ]);
+        expect(response.data?.map(({ name }) => name)).toEqual(CATEGORY_NAMES_IN_MENU_ORDER);
+    });
+
+    it.each([
+        ["Population coverage", "UHCW_PE_PopCov_Order"],
+        ["Service coverage", "UHCW_PE_ServCov_Order"],
+        ["User charges (co-payments)", "UHCW_PE_UserCharges_Order"],
+        ["Voluntary health insurance", "UHCW_PE_VolHeaIns_Order"],
+        ["Main gaps in coverage", "UHCW_PE_MainGaps_Order"],
+        ["Coverage policy for children", "UHCW_PE_Children_Order"],
+    ])("should hide only %s when %s is empty", async (categoryName, orderCode) => {
+        givenADataSet({
+            dataSet: dataSetWithUnorderedSections,
+            program: programWithChildrenSection,
+            event: givenAnEventWithoutValue(eventWithChildrenLabels, orderCode),
+        });
+
+        const response = await policyExplorerCategoryRepository.getAll().runAsync();
+
+        expect(response.data?.map(({ name }) => name)).toEqual(
+            CATEGORY_NAMES_IN_MENU_ORDER.filter(name => name !== categoryName)
+        );
     });
 
     it("should request to expected endpoints", async () => {
@@ -194,6 +217,21 @@ function givenASection(id: string, displayName: string, dataElementId: string, d
         id,
         displayName,
         dataElements: [{ id: dataElementId, code: dataElementCode, valueType: "LONG_TEXT" }],
+    };
+}
+
+function givenAnEventWithoutValue(event: typeof eventWithChildrenLabels, code: string) {
+    const dataElementId = programWithChildrenSection.programs
+        .flatMap(program => program.programStages)
+        .flatMap(stage => stage.programStageSections)
+        .flatMap(section => section.dataElements)
+        .find(dataElement => dataElement.code === code)?.id;
+
+    return {
+        events: event.events.map(({ dataValues, ...rest }) => ({
+            ...rest,
+            dataValues: dataValues.filter(({ dataElement }) => dataElement !== dataElementId),
+        })),
     };
 }
 
