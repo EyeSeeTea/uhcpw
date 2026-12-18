@@ -131,6 +131,11 @@
     margin: 0;
 }
 
+/* Column widths by category, set on each row by the page */
+.abbreviation-columns {
+    grid-template-columns: var(--abbreviation-column-widths, repeat(3, minmax(0, 1fr)));
+}
+
 .reference-entry {
     padding: 10px 0;
     border-bottom: 1px solid var(--color-grey-light);

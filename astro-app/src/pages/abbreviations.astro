@@ -7,7 +7,11 @@ import ReferenceSearch from "@/components/reference-terms/ReferenceSearch.astro"
 import { ScrollToTopButton } from "@/islands/reference-terms/ScrollToTopButton";
 import { getAbbreviationsPageData } from "@/data/reference-terms/reference-terms-data";
 import { getGeneralContent } from "@/data/general-content";
-import { buildAbbreviationGroups, glossaryInitial } from "@/data/reference-terms/reference-terms-view";
+import {
+    abbreviationColumnTemplate,
+    buildAbbreviationGroups,
+    glossaryInitial,
+} from "@/data/reference-terms/reference-terms-view";
 import "@/styles/reference-terms.css";
 
 const [{ entries, categories }, generalContent] = await Promise.all([getAbbreviationsPageData(), getGeneralContent()]);
@@ -29,7 +33,10 @@ const groupRows = Array.from({ length: Math.ceil(groups.length / columnCount) },
             <p class="abbreviation-filter-status" data-filter-status role="status"></p>
             <div class="abbreviation-groups">
                 {groupRows.map(row => (
-                    <div class="abbreviation-columns">
+                    <div
+                        class="abbreviation-columns"
+                        style={`--abbreviation-column-widths: ${abbreviationColumnTemplate(row.map(group => group.code), columnCount)}`}
+                    >
                         {row.map(group => (
                             <section
                                 class:list={["abbreviation-group", { "language-abbreviations": group.code === "LANGUAGE" }]}
