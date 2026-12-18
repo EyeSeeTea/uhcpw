@@ -29,7 +29,7 @@ Notes:
 
 -   The optional environment variable `REACT_APP_PROXY_LOG_LEVEL` can be helpful to debug the proxyfied requests (accepts: "warn" | "debug" | "info" | "error" | "silent")
 
--   The optional environment variable `REACT_APP_BASE_PATH` sets the basename for the SPA router. Defaults to `"/"` for local development. Set to `/dhis2/uhcwatch` for production deployment under a sub-path.
+-   The environment variable `REACT_APP_BASE_PATH` sets the basename for the SPA router on the public site. `.env.production` sets it to `/dhis2/uhcwatch`, so `yarn build`, `yarn build:prod` and `yarn build:test` include it, and `yarn start` keeps the default `"/"`. Inside DHIS2 the app finds its path at runtime, so this value is only used on the public site. A value set in the shell when you build takes priority over the file.
 
 -   Create a file `.env.local` (copy it from `.env`) to customize environment variables so you can simply run `yarn start`.
 

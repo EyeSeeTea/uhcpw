@@ -14,4 +14,5 @@ export const chart_nD19UhusyuR_Seed: VisualizationExtra = {
     hasWesternBalkansRegion: true,
     hasEUCandidatesRegion: true,
     isYearSingleSelection: true,
+    showIndicatorsInColumnsInDownloadFile: true,
 };

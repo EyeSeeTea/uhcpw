@@ -5,6 +5,7 @@ import {
 } from "../../repositories/indicator-explorer/utils/sortColumnsAndDataRows";
 import { Tab, TabsWithStringOrNumbers } from "../exportToCSV";
 import { getTabsWithChartData } from "./getTabsWithChartData";
+import { getTabsWithOneCountryPerRow } from "./getTabsWithOneCountryPerRow";
 
 const SORTED_QUINTILES = ["Poorest", "2nd", "3rd", "4th", "Richest"];
 const HEADER_DATA_PARAM_NAME = QUINTILE_COLUMN;
@@ -16,7 +17,7 @@ export const chart_GimM6ANOKhd_exportedDataBuilder: (
     chartName: string,
     orgUnits: D2OrgUnit[]
 ) => TabsWithStringOrNumbers[] = (tabs, chartName, orgUnits) => {
-    return getTabsWithChartData(tabs, {
+    const tabsWithOneCountryPerColumn = getTabsWithChartData(tabs, {
         chartName,
         headerDataParamName: HEADER_DATA_PARAM_NAME,
         headersBase: HEADERS_BASE,
@@ -25,4 +26,6 @@ export const chart_GimM6ANOKhd_exportedDataBuilder: (
         hasCountryCodeRow: true,
         orgUnits,
     });
+
+    return getTabsWithOneCountryPerRow(tabsWithOneCountryPerColumn);
 };

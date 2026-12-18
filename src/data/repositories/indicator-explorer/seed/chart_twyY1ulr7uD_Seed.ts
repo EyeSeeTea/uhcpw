@@ -13,4 +13,5 @@ export const chart_twyY1ulr7uD_Seed: VisualizationExtra = {
     isComparative: true,
     isYearSingleSelection: true,
     subcategoryName: sortedSubcategoryNames.comparative,
+    showIndicatorsInColumnsInDownloadFile: true,
 };

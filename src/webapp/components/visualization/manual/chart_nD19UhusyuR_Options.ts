@@ -3,7 +3,7 @@ import { comparativeColumnChartOptions } from "./generic/comparativeColumnChartO
 import { getChartSourceFilteredByLastAvailableYear } from "./utils/getChartSourceFilteredByLastAvailableYear";
 
 const seriesNames: Record<string, string> = {
-    ygo5a7mdudU: "Public spending on health as a share of government spending",
+    ygo5a7mdudU: "Voluntary health insurance as a share of current spending on health",
 };
 
 const seriesColors: Record<string, string> = {

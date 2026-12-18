@@ -40,6 +40,7 @@ export interface VisualizationExtra {
     hideBosniaAndHerzegovinaRegions?: boolean;
     hide?: boolean;
     showYearInDownloadFile?: boolean;
+    showIndicatorsInColumnsInDownloadFile?: boolean;
     isScatter?: boolean;
     xAxis?: string;
     yAxis?: string;

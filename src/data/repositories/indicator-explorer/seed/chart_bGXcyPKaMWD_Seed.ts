@@ -14,4 +14,5 @@ export const chart_bGXcyPKaMWD_Seed: VisualizationExtra = {
     hasEUCandidatesRegion: true,
     isYearSingleSelection: true,
     showYearInDownloadFile: true,
+    showIndicatorsInColumnsInDownloadFile: true,
 };
