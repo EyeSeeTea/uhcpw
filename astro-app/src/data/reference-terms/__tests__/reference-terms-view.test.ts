@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-    abbreviationColumnTemplate,
     buildAbbreviationGroups,
     buildGlossaryEntries,
     glossaryInitial,
@@ -76,19 +75,5 @@ describe("glossary entries", () => {
             { id: "entry-budget", term: "Budget", definition: "See household budget.", initial: "B" },
             { id: "entry-equite", term: "Équité", definition: "Fairness in access.", initial: "E" },
         ]);
-    });
-});
-
-describe("abbreviation column widths", () => {
-    it("makes General wider and Languages narrower than other categories", () => {
-        expect(abbreviationColumnTemplate(["GENERAL", "COUNTRIES_TERRITORIES_ENTITIES", "LANGUAGE"], 3)).toBe(
-            "minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.5fr)"
-        );
-    });
-    it("follows the category codes rather than their position and pads short rows", () => {
-        expect(abbreviationColumnTemplate(["LANGUAGE", "GENERAL"], 3)).toBe(
-            "minmax(0, 0.5fr) minmax(0, 1.5fr) minmax(0, 1fr)"
-        );
-        expect(abbreviationColumnTemplate(["EXTRA"], 3)).toBe("minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)");
     });
 });

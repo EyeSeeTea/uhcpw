@@ -66,7 +66,6 @@ The `/abbreviations` page SHALL use DHIS2 option codes for group membership and 
 - **WHEN** DHIS2 provides a sort order for the standard category options
 - **THEN** the desktop page displays them left to right, with one category per column and one list per category
 - **AND** corresponding visible rows align across each set of desktop columns, including after filtering
-- **AND** the General column is wider and the Languages column narrower than the other columns
 - **AND** the groups stack in one column at 900px or less
 - **AND** the page omits the category jump buttons
 
