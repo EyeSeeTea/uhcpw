@@ -8,6 +8,7 @@ import { D2Api, MetadataPick } from "../../../types/d2-api";
 import { apiToFuture } from "../../../utils/futures";
 import { isValidUid } from "../../../utils/uid";
 import { exportCombinedIndicatorsToXlsx, exportToCSV, exportToCSVIncludingChart, Tab } from "../../export/exportToCSV";
+import { getRowsByCountryYear } from "../../export/getRowsByCountryYear";
 import { fetchData } from "./analytics/fetchData";
 import { D2Visualization } from "./VisualizationD2Repository";
 import { getCustomCellName } from "./utils/getCustomCellName";
@@ -383,6 +384,11 @@ export class AnalyticsD2Repository implements AnalyticsRepository {
                     ? allRowsWithYearColumn
                     : this.addIndicatorColumnIfMissing(allRowsWithYearColumn, filterDxName);
 
+                const indicatorsOrder = _.compact(seriesIdAndName.map(({ name }) => name));
+                const rowsToDownload = mergedVisualization.showIndicatorsInColumnsInDownloadFile
+                    ? getRowsByCountryYear(allRowsSortedToDownload, indicatorsOrder)
+                    : allRowsSortedToDownload;
+
                 // combined-indicator charts use a pivot matrix: one row per country, indicators as columns
                 const isCombinedIndicator = mergedVisualization.categoryName === sortedCategoryNames.combinedIndicators;
                 const finalRowsToDownload =
@@ -392,7 +398,7 @@ export class AnalyticsD2Repository implements AnalyticsRepository {
                               orgUnits,
                               orgUnitGroups,
                           })
-                        : allRowsSortedToDownload;
+                        : rowsToDownload;
 
                 const chartName = `${mergedVisualization.categoryName}: ${mergedVisualization.friendlyName}`;
 

@@ -17,4 +17,5 @@ export const chart_fk2LtKtsiQG_Seed: VisualizationExtra = {
     isYearSingleSelection: true,
     hideBosniaAndHerzegovinaRegions: true,
     showYearInDownloadFile: true,
+    showIndicatorsInColumnsInDownloadFile: true,
 };

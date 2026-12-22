@@ -1,5 +1,5 @@
 import { LatestAvailable } from "../../../../domain/entities/Year";
-import { sortedCategoryNames, sortedSubcategoryNames } from "./utils";
+import { LAST_COUNTRY_ROW_IN_TEMPLATE, sortedCategoryNames, sortedSubcategoryNames } from "./utils";
 import { sortColumnsRowByColumnsOrder, sortDataRowsByParameterOrder } from "../utils/sortColumnsAndDataRows";
 import { VisualizationExtra } from "../../../../domain/entities/indicator-explorer/Visualization";
 
@@ -24,4 +24,5 @@ export const chart_DefU3mkASo6_Seed: VisualizationExtra = {
         sortDataRowsByParameterOrder(headerRow, dataRows, PARAMETER_ORDER),
     includeLatestCOVID19: true,
     includeLatestAvailableYear: true,
+    hideRowLimit: LAST_COUNTRY_ROW_IN_TEMPLATE,
 };

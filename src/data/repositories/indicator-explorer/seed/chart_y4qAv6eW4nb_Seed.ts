@@ -15,4 +15,5 @@ export const chart_y4qAv6eW4nb_Seed: VisualizationExtra = {
     hasWesternBalkansRegion: true,
     hasEUCandidatesRegion: true,
     isOrgUnitRegions: true,
+    showIndicatorsInColumnsInDownloadFile: true,
 };

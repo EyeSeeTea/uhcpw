@@ -5,6 +5,7 @@ import {
 } from "../../repositories/indicator-explorer/utils/sortColumnsAndDataRows";
 import { Tab, TabsWithStringOrNumbers } from "../exportToCSV";
 import { getTabsWithChartData } from "./getTabsWithChartData";
+import { getTabsWithOneCountryPerRow } from "./getTabsWithOneCountryPerRow";
 
 const SORTED_PARAMETERS = ["All households", "Poorest consumption quintile"];
 const HEADERS_BASE = [COUNTRY_YEAR_COLUMN];
@@ -49,7 +50,7 @@ export const chart_WDUV9ZrJiNC_exportedDataBuilder: (
 
     const dataWithZeroValuesAtTheEnd = data.map(row => sortedIndicesByZeroValuesAtTheEnd.map(i => row[i] ?? null));
 
-    return tabs.map((tab): TabsWithStringOrNumbers => {
+    const tabsWithOneCountryPerColumn = tabs.map((tab): TabsWithStringOrNumbers => {
         if (tab.name === DATA_TAB_NAME) {
             return {
                 ...tab,
@@ -58,4 +59,6 @@ export const chart_WDUV9ZrJiNC_exportedDataBuilder: (
         }
         return tab;
     });
+
+    return getTabsWithOneCountryPerRow(tabsWithOneCountryPerColumn);
 };

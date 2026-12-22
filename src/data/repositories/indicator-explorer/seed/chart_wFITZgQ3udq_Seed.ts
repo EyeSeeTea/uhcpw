@@ -12,4 +12,5 @@ export const chart_wFITZgQ3udq_Seed: VisualizationExtra = {
     isOrgUnitRegions: true,
     isComparative: true,
     subcategoryName: sortedSubcategoryNames.comparative,
+    showIndicatorsInColumnsInDownloadFile: true,
 };

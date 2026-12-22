@@ -29,7 +29,7 @@ Notes:
 
 -   The optional environment variable `REACT_APP_PROXY_LOG_LEVEL` can be helpful to debug the proxyfied requests (accepts: "warn" | "debug" | "info" | "error" | "silent")
 
--   The optional environment variable `REACT_APP_BASE_PATH` sets the basename for the SPA router. Defaults to `"/"` for local development. Set to `/dhis2/uhcwatch` for production deployment under a sub-path.
+-   The environment variable `REACT_APP_BASE_PATH` sets the basename for the SPA router on the public site. `.env.production` sets it to `/dhis2/uhcwatch`, so `yarn build`, `yarn build:prod` and `yarn build:test` include it, and `yarn start` keeps the default `"/"`. Inside DHIS2 the app finds its path at runtime, so this value is only used on the public site. A value set in the shell when you build takes priority over the file.
 
 -   Create a file `.env.local` (copy it from `.env`) to customize environment variables so you can simply run `yarn start`.
 
@@ -57,7 +57,7 @@ $ cd astro-app && yarn start
 $ docker compose up
 ```
 
-Then open `http://localhost:3000`. The proxy serves content pages such as `/about` and `/methods` from Astro and sends the remaining application routes to the SPA. Within the SPA, Methods opens through client-side navigation. Glossary and Abbreviations links open the PDFs in new tabs. The Astro reference pages and their Markdown companions are unpublished for this release.
+Then open `http://localhost:3000`. The proxy routes Astro pages, including `/about`, `/methods`, `/glossary`, and `/abbreviations`, to Astro and remaining application routes to the SPA. The SPA's glossary and abbreviations links use the configured application base path and open the corresponding Astro pages. Within the SPA, Methods opens through client-side navigation.
 
 To add more Astro pages to the proxy, edit `dev/httpd.conf` and add `ProxyPass`/`ProxyPassReverse` entries before the SPA catch-all block.
 

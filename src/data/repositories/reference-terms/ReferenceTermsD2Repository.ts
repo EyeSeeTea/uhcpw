@@ -9,6 +9,7 @@ import {
 import { ReferenceTermsRepository } from "../../../domain/repositories/ReferenceTermsRepository";
 import { D2Api, MetadataPick } from "../../../types/d2-api";
 import { apiToFuture } from "../../../utils/futures";
+import { getMainPagesEvent } from "../common/getMainPagesContent";
 
 const programs = { glossary: "pC7kN2qV5yG", abbreviations: "pA5gJ8mR3vD" } as const;
 const glossaryDataElements = {
@@ -21,6 +22,11 @@ const abbreviationDataElements = {
     category: "dA6cE2gJ9mQ",
 } as const;
 const abbreviationCategoryOptionSetId = "pB7mQ3xL8dR";
+const abbreviationsHeadingDataElements = new Map([
+    ["GENERAL", "m5r6y85Ia2t"],
+    ["COUNTRIES_TERRITORIES_ENTITIES", "P1x9kUIVlvt"],
+    ["LANGUAGE", "TtWDiIpa3rS"],
+]);
 const optionSetFields = { options: { code: true, displayName: true, sortOrder: true } } as const;
 const fields = { event: true, dataValues: { dataElement: true, value: true } } as const;
 type OptionSet = MetadataPick<{ optionSets: { fields: typeof optionSetFields } }>["optionSets"][number];
@@ -41,23 +47,26 @@ export class ReferenceTermsD2Repository implements ReferenceTermsRepository {
     }
 
     getAbbreviations(): FutureData<Abbreviations> {
-        return Future.join2(
-            apiToFuture(this.api.events.get({ fields, skipPaging: true, program: programs.abbreviations })),
-            apiToFuture(
+        return Future.joinObj({
+            abbreviations: apiToFuture(
+                this.api.events.get({ fields, skipPaging: true, program: programs.abbreviations })
+            ),
+            metadata: apiToFuture(
                 this.api.models.optionSets.get({
                     fields: optionSetFields,
                     filter: { id: { eq: abbreviationCategoryOptionSetId } },
                 })
-            )
-        ).flatMap(([response, metadata]) => {
-            return mapCategories(metadata.objects[0]).flatMap(categories =>
-                mapAbbreviations(response.events, categories).map(entries => ({ categories, entries }))
+            ),
+            mainPages: getMainPagesEvent(this.api),
+        }).flatMap(({ abbreviations, metadata, mainPages }) => {
+            return mapCategories(metadata.objects[0], mainPages).flatMap(categories =>
+                mapAbbreviations(abbreviations.events, categories).map(entries => ({ categories, entries }))
             );
         });
     }
 }
 
-function mapCategories(optionSet: OptionSet | undefined): FutureData<AbbreviationCategory[]> {
+function mapCategories(optionSet: OptionSet | undefined, mainPages: Event): FutureData<AbbreviationCategory[]> {
     if (!optionSet || !Array.isArray(optionSet.options)) {
         return Future.error("Abbreviation category option set not found or invalid");
     }
@@ -71,7 +80,11 @@ function mapCategories(optionSet: OptionSet | undefined): FutureData<Abbreviatio
     }
     const categories = [...options]
         .sort((a, b) => a.sortOrder - b.sortOrder)
-        .map(option => ({ code: option.code, name: option.displayName }));
+        .map(option => {
+            const dataElement = abbreviationsHeadingDataElements.get(option.code);
+            const heading = dataElement && requiredValue(mainPages, dataElement);
+            return { code: option.code, name: option.displayName, heading };
+        });
     if (new Set(categories.map(category => category.code)).size !== categories.length) {
         return Future.error("Duplicate abbreviation category code");
     }

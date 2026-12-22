@@ -14,4 +14,6 @@ export const chart_BpIwF88XezK_Seed: VisualizationExtra = {
     hasEUCandidatesRegion: true,
     hideBosniaAndHerzegovinaRegions: true,
     isYearSingleSelection: true,
+    showYearInDownloadFile: true,
+    showIndicatorsInColumnsInDownloadFile: true,
 };
