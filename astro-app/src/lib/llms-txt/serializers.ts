@@ -10,16 +10,10 @@ export type LlmsTxtPageEntry = Readonly<{
     description: string;
 }>;
 
-export type LlmsTxtExternalResource = Readonly<{
-    href: string;
-    label: string;
-}>;
-
 export type LlmsTxtInput = Readonly<{
     title: string;
     summary: string;
     pages: ReadonlyArray<LlmsTxtPageEntry>;
-    externalResources?: ReadonlyArray<LlmsTxtExternalResource>;
 }>;
 
 export type AreaMarkerFeature = Readonly<{
@@ -60,8 +54,11 @@ export function serializeGlossaryMarkdown(entries: GlossaryEntries, title: strin
 
 export function serializeAbbreviationsMarkdown(data: Abbreviations, title: string): string {
     const sections = buildAbbreviationGroups(data).map(group => {
+        const heading = (group.heading ?? group.name)
+            .replace(/\s*[\r\n]+\s*/g, " ")
+            .replace(/[\\`*_[\]#<>&~]/g, "\\$&");
         const entries = group.entries.map(entry => `- **${entry.abbreviation}**: ${entry.meaning}`).join("\n");
-        return `## ${group.name}\n\n${entries}`;
+        return `## ${heading}\n\n${entries}`;
     });
     return `${[`# ${title}`, ...sections].join("\n\n")}\n`;
 }
@@ -90,15 +87,7 @@ export function serializeAreaOverviewMarkdown(features: ReadonlyArray<AreaMarker
 
 export function serializeLlmsTxt(input: LlmsTxtInput): string {
     const pageLines = input.pages.map(page => `- [${page.title}](${page.href}): ${page.description}`);
-    const optionalLines = (input.externalResources ?? []).map(resource => `- [${resource.label}](${resource.href})`);
-
-    const sections = [
-        `# ${input.title}`,
-        `> ${input.summary.trim()}`,
-        "## Pages",
-        pageLines.join("\n"),
-        ...(optionalLines.length > 0 ? ["## Optional", optionalLines.join("\n")] : []),
-    ];
+    const sections = [`# ${input.title}`, `> ${input.summary.trim()}`, "## Pages", pageLines.join("\n")];
 
     return `${sections.join("\n\n")}\n`;
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { AboutPageData } from "@/data/about/about-data";
 import type { MethodsPageData } from "@/data/methods/methods-data";
+import { renderMarkdown } from "@/lib/markdown";
 import type { AreaMarkerFeature } from "../serializers";
 import {
     serializeHomeMarkdown,
@@ -214,7 +215,7 @@ describe("reference Markdown companions", () => {
             {
                 categories: [
                     { code: "general", name: "General" },
-                    { code: "country", name: "Countries" },
+                    { code: "country", name: "Countries", heading: "Country codes" },
                 ],
                 entries: [
                     { category: "country", abbreviation: "GBR", meaning: "United Kingdom" },
@@ -227,9 +228,21 @@ describe("reference Markdown companions", () => {
         expect(body).toContain(
             "## General\n\n- **UHC**: Universal health coverage\n- **WHO**: World Health Organization"
         );
-        expect(body).toContain("## Countries\n\n- **GBR**: United Kingdom");
-        expect(body.indexOf("## General")).toBeLessThan(body.indexOf("## Countries"));
+        expect(body).toContain("## Country codes\n\n- **GBR**: United Kingdom");
+        expect(body.indexOf("## General")).toBeLessThan(body.indexOf("## Country codes"));
         assertNoChrome(body);
+    });
+
+    it("renders configured abbreviation titles as literal text on one heading line", () => {
+        const body = serializeAbbreviationsMarkdown(
+            {
+                categories: [{ code: "language", name: "Languages", heading: "Language\r\n codes & *symbols* #" }],
+                entries: [{ category: "language", abbreviation: "EN", meaning: "English" }],
+            },
+            "Abbreviations"
+        );
+
+        expect(renderMarkdown(body)).toContain("<h2>Language codes &amp; *symbols* #</h2>");
     });
 });
 
@@ -325,14 +338,6 @@ describe("serializeLlmsTxt", () => {
         expect(body).toContain("- [UHC Watch](/index.md): Home");
         expect(body).toContain("- [UHC Watch - About](/about.md): About the team");
         expect(body).toContain("- [UHC Watch - Methods](/methods.md): Methodology");
-    });
-
-    it("lists reference PDFs under Optional", () => {
-        const body = serializeLlmsTxt({
-            ...input,
-            externalResources: [{ href: "https://example.org/glossary.pdf", label: "Glossary" }],
-        });
-        expect(body).toContain("## Optional\n\n- [Glossary](https://example.org/glossary.pdf)");
     });
 
     it("contains no HTML chrome", () => {
