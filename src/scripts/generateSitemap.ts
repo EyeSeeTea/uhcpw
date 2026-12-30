@@ -175,7 +175,7 @@ function main() {
                 long: "auth",
                 short: "a",
                 description: "Authentication credentials in format 'username:password' (required)",
-                env: "REACT_APP_DHIS2_AUTH",
+                env: "DHIS2_AUTH",
             }),
             output: option({
                 type: string,
